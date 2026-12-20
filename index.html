@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML을 웹앱으로 배포하기</title>
+<meta name="claude:search" content="Firebase와 GitHub Pages로 HTML 파일을 웹앱으로 배포하는 과정을 단계별로 설명하는 한국어 강의용 페이지입니다. 로그인과 관리자 전용 저장·수정 기능이 있는 예제 코드, 보안 규칙, 터미널 명령을 버튼으로 복사하고 콘솔 링크를 바로 열 수 있습니다. 주황색 Firebase 구간과 어두운 GitHub 구간으로 나뉜 튜토리얼, 체크리스트, 실습 가이드 형태입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14110d);--ink:light-dark(#1d1810,#f2ece3);--mut:light-dark(#5c5246,#b3a896);--line:light-dark(#eadfce,#3a3126);--card:light-dark(#fffaf1,#1d1913);--fb:light-dark(#ffc02e,#3b2706);--acc:light-dark(#c94400,#ff9a4d);--hl:light-dark(#ffe27a,#5c4500);--ok:light-dark(#1a7f37,#3fb950);--no:light-dark(#c62828,#ff7b72);--warn:light-dark(#fff0ea,#341810);--codebg:#16191d;--codeink:#e8edf2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,"D2Coding",monospace;font-size:.9em}html{scroll-padding-top:84px;scroll-behavior:smooth}
+h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.02em}a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.v{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bg);border-bottom:1px solid var(--line);z-index:20}
+@media(min-width:900px){.top{position:sticky;top:0}}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.brand{font-weight:800;font-size:17px;white-space:nowrap}
+.nav{display:flex;gap:4px;flex:1}
+.nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px;white-space:nowrap}
+.nav a:hover{background:var(--card)}
+.prog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);white-space:nowrap}
+.prog i{display:block;width:90px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog b{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.zoom{display:flex;gap:4px}
+@media(max-width:760px){.nav{order:3;flex:1 1 100%}.brand{flex:1}.prog i{width:56px}}.zoom button{min-width:44px;min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font-weight:700}
+</style>
+<header class="top"><div class="wrap">
+ <span class="brand">웹앱 배포 교실</span>
+ <nav class="nav scroll" aria-label="목차">
+  <a href="#big">큰 그림</a><a href="#fb">A. Firebase (로그인)</a><a href="#gh">B. GitHub Pages</a><a href="#combo">보너스</a><a href="#faq">문제 해결</a><a href="#links">링크 모음</a>
+ </nav>
+ <div class="prog" title="완료한 단계"><i><b id="pb"></b></i><span id="pt">0/13 완료</span></div>
+ <div class="zoom" aria-label="글자 크기"><button id="zout" type="button" aria-label="글자 작게">가−</button><button id="zin" type="button" aria-label="글자 크게">가+</button></div>
+</div></header>
+
+<main id="main">
+
+<style>
+.hero{background:var(--fb);color:var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;padding-block:56px 60px}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1.08}
+.hero .lead{font-size:18px;margin:18px 0 24px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.meta{margin-top:18px;font-size:14px;color:var(--mut)}
+.fork{background:var(--bg);border-radius:22px;padding:24px;box-shadow:0 18px 50px -20px rgb(0 0 0/.35)}
+.src{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:700;font-size:17px}
+.src svg{width:30px;height:30px}
+.q{text-align:center;margin:10px auto 0;font-size:15px;color:var(--mut)}
+.conn{display:block;width:100%;height:34px;color:var(--line)}
+.roads{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.road{display:block;text-decoration:none;color:var(--ink);border-radius:16px;padding:16px;border:2px solid var(--line);transition:transform .15s}
+.road:hover{transform:translateY(-3px)}
+.road.a{background:light-dark(#fff3d6,#2b1e08);border-color:light-dark(#ffb300,#7a5200)}
+.road.b{background:#1f2328;color:#f0f3f6;border-color:#1f2328}
+.yn{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff}
+.road.b .yn{background:#2da44e}
+.road strong{display:block;font-size:22px;margin:8px 0 2px}
+.road small{display:block;font-size:14px;opacity:.8}
+.ics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ics span{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:4px 9px;border-radius:9px;background:rgb(128 128 128/.14)}
+.ics svg{width:16px;height:16px}
+.road code{display:block;font-size:13px;opacity:.85}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr);padding-block:36px 40px;gap:28px}}
+@media(max-width:420px){.roads{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero"><div class="wrap">
+ <div>
+  <h1>내 HTML 한 장을<br>모두가 쓰는 웹앱으로</h1>
+  <p class="lead">로그인하고, 관리자만 자료를 올리고 고칠 수 있는 웹앱을 Firebase에 올리는 법. 로그인이 필요 없다면 GitHub Pages로 더 간단하게. 코드와 링크는 버튼 한 번으로 복사하세요.</p>
+  <div class="cta"><a class="btn p" href="#fb">로그인 필요 → Firebase</a><a class="btn" href="#gh">로그인 불필요 → GitHub</a></div>
+  <p class="meta">Firebase 과정 약 40분 · GitHub 과정 약 10분 · 각 단계의 ‘완료’를 체크하면 위쪽 진행 막대가 채워져요.</p>
+ </div>
+ <div class="fork" aria-label="어떤 방법을 고를지 보여주는 갈림길 그림">
+  <div class="src"><svg class="i" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg>내 index.html</div>
+  <p class="q">로그인하고, 데이터를 저장·수정해야 하나요?</p>
+  <svg class="conn" viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M50 0V14H25V34M50 14H75V34" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+  <div class="roads">
+   <a class="road a" href="#fb"><span class="yn">네</span><strong>Firebase</strong><small>로그인 + 데이터베이스 + 호스팅</small>
+    <div class="ics"><span><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>로그인</span><span><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>저장·수정</span><span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>관리자 권한</span></div>
+    <code>https://프로젝트ID.web.app</code></a>
+   <a class="road b" href="#gh"><span class="yn">아니요</span><strong>GitHub Pages</strong><small>파일 올리면 바로 공개</small>
+    <div class="ics"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>업로드</span><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>설치 없음</span></div>
+    <code>https://아이디.github.io/저장소</code></a>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.sec{padding-block:64px}
+.sec h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+.sub{color:var(--mut);font-size:17px;margin:10px 0 0;max-width:46em}
+.ana{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:30px 0 40px;padding:0;list-style:none;counter-reset:a}
+.ana li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.ana b{display:block;font-size:13px;color:var(--acc);font-weight:700}
+.ana strong{display:block;font-size:20px;margin:4px 0 6px}
+.ana p{margin:0;font-size:15px;color:var(--mut)}
+@media(max-width:900px){.ana{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.ana{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:14px;color:var(--mut);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+th.fa{color:var(--acc)}th.ga{color:var(--ok)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0;font-size:16px}.stack td:first-child::before{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section class="sec" id="big"><div class="wrap">
+ <h2>먼저 큰 그림: 웹앱은 ‘건물’이에요</h2>
+ <p class="sub">Firebase가 해주는 일을 건물에 빗대면 네 가지예요. 이 네 단어만 기억하면 아래 과정이 쉽게 읽혀요.</p>
+ <ol class="ana">
+  <li><b>Hosting</b><strong>건물과 주소</strong><p>내 HTML을 인터넷에 올려, 누구나 주소로 찾아오게 해요.</p></li>
+  <li><b>Authentication</b><strong>출입 경비원</strong><p>“누구세요?”를 확인해요. 이번엔 Google 계정으로 로그인.</p></li>
+  <li><b>Firestore</b><strong>공용 사물함</strong><p>글·자료 같은 데이터를 보관해요. 새로고침해도, 다른 기기에서도 그대로.</p></li>
+  <li><b>보안 규칙</b><strong>사물함 열쇠</strong><p>“관리자만 넣고 뺄 수 있다”를 서버가 지켜주는 진짜 자물쇠.</p></li>
+ </ol>
+ <table class="stack">
+  <thead><tr><th>비교</th><th class="fa">A. Firebase</th><th class="ga">B. GitHub Pages</th></tr></thead>
+  <tbody>
+   <tr><td>로그인</td><td>가능 (Google 계정)</td><td>없음</td></tr>
+   <tr><td>데이터 저장·수정</td><td>가능, 웹 화면에서 바로</td><td>불가, 파일 내용만 보여줌</td></tr>
+   <tr><td>관리자</td><td>보안 규칙에 적은 이메일</td><td>저장소 주인(과 초대한 사람)만 파일 수정</td></tr>
+   <tr><td>준비물</td><td>Google 계정, Node.js, 터미널</td><td>GitHub 계정, 웹 브라우저</td></tr>
+   <tr><td>주소 모양</td><td><code>프로젝트ID.web.app</code></td><td><code>아이디.github.io/저장소</code></td></tr>
+   <tr><td>단계 수</td><td>8단계, 보통</td><td>5단계, 쉬움</td></tr>
+   <tr><td>비용</td><td>소규모는 무료 요금제(Spark)로 충분</td><td>공개 저장소는 무료</td></tr>
+  </tbody>
+ </table>
+</div></section>
+
+<style>
+.band{padding-block:48px 36px}
+.band.a{background:var(--fb)}
+.band h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
+.band p{font-size:17px;margin:10px 0 0;max-width:46em}
+.chips{display:flex;gap:8px;margin-top:22px;padding-bottom:4px}
+.chips a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:14.5px;white-space:nowrap;border:1px solid var(--line)}
+.chips a.ok::before{content:"✓";color:var(--ok);font-weight:800}
+.steps{padding-block:16px 64px}
+.step{border-bottom:1px solid var(--line);padding-block:40px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px}
+.step:last-child{border-bottom:0}
+.sn{font-size:15px;font-weight:700;color:var(--acc)}
+.sn .done{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;color:var(--mut);cursor:pointer;min-height:44px}
+.done input{width:22px;height:22px;accent-color:var(--ok)}
+.step h3{font-size:clamp(22px,2.6vw,28px);font-weight:800;margin-bottom:14px}
+.body{max-width:860px}
+.easy{background:var(--card);border-inline-start:5px solid var(--acc);border-radius:12px;padding:14px 18px;margin:0 0 18px}
+.easy b{color:var(--acc);margin-inline-end:6px}
+.body ol,.body ul{padding-inline-start:1.4em;margin:0 0 16px}.body li{margin:7px 0}
+.body li::marker{font-weight:700;color:var(--acc)}
+.tip,.warn{border-radius:12px;padding:12px 16px;margin:16px 0;font-size:15.5px}
+.tip{background:var(--card);border:1px dashed var(--line)}
+.warn{background:var(--warn)}
+.tip b,.warn b{margin-inline-end:6px}
+kbd{font:600 13px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;background:var(--bg)}
+.ui{font-weight:700;background:rgb(128 128 128/.14);border-radius:6px;padding:1px 6px}
+@media(max-width:760px){.step{grid-template-columns:minmax(0,1fr);gap:6px;padding-block:32px}.sn{display:flex;align-items:center;justify-content:space-between}.sn .done{margin:0}}
+</style>
+<style>
+.lks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.lk{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);max-width:100%}
+.lk a,.lk code{display:flex;align-items:center;padding:8px 14px;min-height:44px;font-weight:600;text-decoration:none}
+.lk code{font-weight:500;color:var(--ink)}
+.lk .cp{border:0;border-inline-start:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-size:14px;font-weight:600;flex:none}
+.lk .cp:hover{background:var(--hl)}
+.lk.u{margin:6px 0}
+.code{margin:14px 0 18px;border-radius:14px;overflow:hidden;background:var(--codebg);color:var(--codeink)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 16px;background:#22272e;font-size:13.5px;color:#aeb8c2}
+.ch .cp{min-height:38px;padding:0 16px;border-radius:9px;border:0;background:#ffc02e;color:#1d1810;font-weight:700}
+.ch .cp:hover{background:#ffd25e}
+.code pre{margin:0;padding:16px 18px;font-size:14px;line-height:1.6;max-height:520px}
+.code code{font-size:inherit;overflow-wrap:normal;white-space:pre}
+.code .v{background:#5c4500;color:#ffe9a6}
+.cp.did{background:var(--ok)!important;color:#fff!important}
+</style>
+
+<section class="band a" id="fb"><div class="wrap">
+ <h2>A. Firebase: 로그인 + 관리자 웹앱</h2>
+ <p>완성하면 누구나 Google로 로그인해 자료를 볼 수 있고, <b>관리자만</b> 올리기·수정·삭제를 할 수 있어요. 예제는 ‘우리반 자료실’입니다.</p>
+ <nav class="chips scroll" aria-label="Firebase 단계">
+  <a href="#prep" data-c="prep">1 준비물</a><a href="#project" data-c="project">2 프로젝트</a><a href="#auth" data-c="auth">3 로그인 켜기</a><a href="#db" data-c="db">4 데이터베이스</a><a href="#rules" data-c="rules">5 관리자 규칙</a><a href="#code" data-c="code">6 HTML 코드</a><a href="#deploy" data-c="deploy">7 배포</a><a href="#check" data-c="check">8 확인</a>
+ </nav>
+</div></section>
+
+<div class="wrap steps">
+
+<article class="step" id="prep">
+ <div class="sn">1단계<label class="done"><input type="checkbox" data-s="prep">완료</label></div>
+ <div class="body">
+  <h3>준비물 설치하기</h3>
+  <p class="easy"><b>쉽게 말하면</b>Firebase에 파일을 올려주는 ‘배달 프로그램(firebase-tools)’을 쓰려면 Node.js가 필요해요. 컴퓨터마다 한 번만 설치하면 됩니다.</p>
+  <ol>
+   <li>Node.js 홈페이지에서 <span class="ui">LTS</span>(권장) 버전을 내려받아 설치해요. 계속 <span class="ui">다음</span>만 누르면 돼요.</li>
+   <li>코드 편집기 VS Code를 설치해요. 메모장도 되지만 VS Code가 훨씬 편해요.</li>
+   <li>터미널을 열어요. Windows는 시작 메뉴에서 <span class="ui">PowerShell</span>, Mac은 <kbd>⌘</kbd>+<kbd>Space</kbd> 후 <span class="ui">터미널</span>. VS Code에서는 메뉴 <span class="ui">터미널 → 새 터미널</span>.</li>
+   <li>아래 명령을 복사해 터미널에 붙여넣고 <kbd>Enter</kbd>. <b>v22.x.x</b>처럼 숫자가 나오면 성공!</li>
+  </ol>
+  <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>node -v
+npm -v</code></pre></div>
+  <div class="lks"><span class="lk"><a href="https://nodejs.org/ko" target="_blank" rel="noopener">Node.js 내려받기 ↗</a><button class="cp" type="button" aria-label="Node.js 내려받기 주소 복사">복사</button></span><span class="lk"><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code 내려받기 ↗</a><button class="cp" type="button" aria-label="VS Code 내려받기 주소 복사">복사</button></span></div>
+ </div>
+</article>
+
+<style>
+.panel{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:20px;margin:20px 0}
+.panel h4{margin:0 0 4px;font-size:18px}
+.panel>p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.fld{display:block;margin:12px 0}
+.fld span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.fld input,.fld textarea{width:100%;font:16px/1.5 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fld textarea{min-height:150px;resize:vertical}
+.stat{font-size:14.5px;font-weight:600;margin:8px 0 0}
+.stat.ok{color:var(--ok)}.stat.no{color:var(--mut)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<article class="step" id="project">
+ <div class="sn">2단계<label class="done"><input type="checkbox" data-s="project">완료</label></div>
+ <div class="body">
+  <h3>Firebase 프로젝트 만들고 웹 앱 등록하기</h3>
+  <p class="easy"><b>쉽게 말하면</b>프로젝트는 내 웹앱의 ‘건물 부지’예요. 여기에 로그인·데이터베이스·호스팅을 모두 붙입니다.</p>
+  <ol>
+   <li>Firebase 콘솔에 Google 계정으로 들어가 <span class="ui">프로젝트 만들기</span>(또는 <span class="ui">프로젝트 추가</span>)를 눌러요.</li>
+   <li>프로젝트 이름을 적어요 (예: <code>my-class-app</code>). Google 애널리틱스는 꺼도 됩니다. <span class="ui">프로젝트 만들기</span>.</li>
+   <li>프로젝트 첫 화면에서 웹 아이콘 <span class="ui">&lt;/&gt;</span>를 누르고 앱 닉네임을 적은 뒤 <span class="ui">앱 등록</span>. ‘Firebase 호스팅도 설정’ 체크는 안 해도 돼요.</li>
+   <li>화면에 나오는 <code>const firebaseConfig = { … }</code> 부분을 통째로 복사해서 <b>아래 칸에 붙여넣으세요.</b></li>
+  </ol>
+  <div class="lks"><span class="lk"><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase 콘솔 열기 ↗</a><button class="cp" type="button" aria-label="Firebase 콘솔 열기 주소 복사">복사</button></span></div>
+  <p class="tip"><b>설정값을 놓쳤다면?</b>콘솔 왼쪽 위 톱니바퀴 → <span class="ui">프로젝트 설정</span> → <span class="ui">일반</span> 탭 맨 아래 ‘내 앱’에서 다시 볼 수 있어요.</p>
+
+  <div class="panel" id="mine">
+   <h4>내 설정 입력</h4>
+   <p>여기에 넣은 값으로 아래의 코드·규칙·링크가 전부 내 것으로 바뀌어요. 바뀌는 부분은 <span class="v">노란색</span>으로 표시돼요. 이 브라우저에만 기억됩니다.</p>
+   <label class="fld"><span>관리자 Google 이메일 (여러 명이면 쉼표로)</span><input id="cfg-email" type="text" inputmode="email" autocomplete="off" placeholder="admin@gmail.com, teacher@gmail.com"></label>
+   <label class="fld"><span>firebaseConfig 붙여넣기</span><textarea id="cfg-config" spellcheck="false" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  …&#10;};"></textarea></label>
+   <p class="stat no" id="cfg-stat">아직 설정값이 없어요. 콘솔에서 복사해 붙여넣으세요.</p>
+  </div>
+  <p class="tip"><b>apiKey가 남에게 보여도 되나요?</b>네. 웹용 설정값은 브라우저에 공개되도록 만들어진 값이에요. 진짜 보안은 5단계 ‘보안 규칙’이 맡습니다.</p>
+ </div>
+</article>
+
+<article class="step" id="auth">
+ <div class="sn">3단계<label class="done"><input type="checkbox" data-s="auth">완료</label></div>
+ <div class="body">
+  <h3>로그인 기능 켜기 (Authentication)</h3>
+  <p class="easy"><b>쉽게 말하면</b>경비원을 고용하는 단계예요. “Google 계정이 있으면 들어오세요”라고 정해줍니다.</p>
+  <ol>
+   <li>콘솔 왼쪽 메뉴에서 <span class="ui">Authentication</span>을 눌러요. 안 보이면 위쪽 검색창에 ‘Authentication’을 입력하세요. 메뉴 위치가 바뀌어도 검색하면 바로 나와요.</li>
+   <li><span class="ui">시작하기</span> → <span class="ui">로그인 방법(Sign-in method)</span> 탭.</li>
+   <li><span class="ui">Google</span>을 고르고 <span class="ui">사용 설정</span>을 켠 뒤, 프로젝트 지원 이메일을 선택하고 <span class="ui">저장</span>.</li>
+  </ol>
+  <div class="lks"><span class="lk"><a href="https://console.firebase.google.com/project/_/authentication/providers" data-t="https://console.firebase.google.com/project/{pid}/authentication/providers" target="_blank" rel="noopener">로그인 방법 화면 바로 열기 ↗</a><button class="cp" type="button" aria-label="로그인 방법 화면 바로 열기 주소 복사">복사</button></span></div>
+  <p class="tip"><b>참고</b>같은 화면에서 이메일/비밀번호 로그인도 켤 수 있지만, 이번 강의 코드는 Google 로그인 기준이에요.</p>
+ </div>
+</article>
+
+<article class="step" id="db">
+ <div class="sn">4단계<label class="done"><input type="checkbox" data-s="db">완료</label></div>
+ <div class="body">
+  <h3>데이터베이스 만들기 (Firestore)</h3>
+  <p class="easy"><b>쉽게 말하면</b>자료를 넣어둘 공용 사물함을 설치해요.</p>
+  <ol>
+   <li>왼쪽 메뉴(또는 검색)에서 <span class="ui">Firestore Database</span> → <span class="ui">데이터베이스 만들기</span>.</li>
+   <li>에디션을 고르라고 나오면 <span class="ui">Standard</span>(표준)를 선택해요.</li>
+   <li>위치는 <code>asia-northeast3 (Seoul)</code>. <b>한 번 정하면 바꿀 수 없어요.</b></li>
+   <li><span class="ui">프로덕션 모드로 시작</span>을 고르고 만들기. 규칙은 바로 다음 단계에서 바꿔요.</li>
+  </ol>
+  <div class="lks"><span class="lk"><a href="https://console.firebase.google.com/project/_/firestore" data-t="https://console.firebase.google.com/project/{pid}/firestore" target="_blank" rel="noopener">Firestore 화면 바로 열기 ↗</a><button class="cp" type="button" aria-label="Firestore 화면 바로 열기 주소 복사">복사</button></span></div>
+  <p class="warn"><b>테스트 모드는 피하세요.</b>일정 기간 누구나 읽고 쓸 수 있는 ‘문 열린 사물함’이에요. 강의 실습이라도 프로덕션 모드 + 5단계 규칙이 안전해요.</p>
+ </div>
+</article>
+
+<style>
+.perm{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:4px 0 20px;font-size:15.5px}
+.perm div{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.perm div:first-child{border-top:0;background:var(--card);font-size:14px;color:var(--mut);font-weight:600}
+.perm span,.perm b{padding:11px 14px}
+.perm b{font-size:18px;text-align:center}
+.perm .y{color:var(--ok)}.perm .n{color:var(--no)}
+.perm .v{padding:0 4px}
+.perm .me{background:light-dark(#fff6dc,#241b0a)}
+</style>
+<article class="step" id="rules">
+ <div class="sn">5단계<label class="done"><input type="checkbox" data-s="rules">완료</label></div>
+ <div class="body">
+  <h3>관리자 지정하기 (보안 규칙)</h3>
+  <p class="easy"><b>가장 중요한 단계!</b>화면에서 ‘저장’ 버튼을 숨기는 건 커튼일 뿐이에요. 진짜 자물쇠는 이 규칙입니다. 누가 자료를 고치려 할 때마다 Firebase 서버가 “이 사람, 관리자 이메일 맞아?”를 검사해요.</p>
+  <div class="perm" role="table" aria-label="권한 표">
+   <div role="row"><span>누가</span><span style="text-align:center">읽기</span><span style="text-align:center">올리기·수정·삭제</span></div>
+   <div role="row"><span>로그인 안 한 사람</span><b class="n">✗</b><b class="n">✗</b></div>
+   <div role="row"><span>로그인한 모든 사람</span><b class="y">✓</b><b class="n">✗</b></div>
+   <div role="row" class="me"><span>관리자: <span class="v" data-k="emailshow">admin@gmail.com</span></span><b class="y">✓</b><b class="y">✓</b></div>
+  </div>
+  <ol>
+   <li>Firestore Database 화면에서 <span class="ui">규칙(Rules)</span> 탭을 눌러요.</li>
+   <li>원래 내용을 <b>모두 지우고</b> 아래 규칙을 붙여넣어요. 관리자 이메일은 2단계 칸에 적은 값이 자동으로 들어가 있어요.</li>
+   <li><span class="ui">게시(Publish)</span>를 누르면 끝. 1분 안에 적용돼요.</li>
+  </ol>
+  <div class="code"><div class="ch"><span>Firestore 규칙 (Rules 탭에 붙여넣기)</span><button class="cp" type="button">복사</button></div><pre><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 관리자인지 검사: 로그인했고, 이메일이 목록에 있으면 관리자
+    function isAdmin() {
+      return request.auth != null
+        &amp;&amp; request.auth.token.email_verified == true
+        &amp;&amp; request.auth.token.email in [<span class="v" data-k="email">'admin@gmail.com'</span>];
+    }
+
+    // posts(자료) 모음
+    match /posts/{postId} {
+      allow read: if request.auth != null;  // 로그인한 사람은 누구나 읽기
+      allow write: if isAdmin();            // 올리기·수정·삭제는 관리자만
+    }
+  }
+}</code></pre></div>
+  <p class="tip"><b>관리자 추가·변경</b>2단계 칸에 이메일을 쉼표로 이어 적고 규칙을 다시 복사해 게시하세요. 6단계 코드의 관리자 목록도 같이 바뀌니, 코드도 다시 배포해야 해요.</p>
+ </div>
+</article>
+
+<article class="step" id="code">
+ <div class="sn">6단계<label class="done"><input type="checkbox" data-s="code">완료</label></div>
+ <div class="body">
+  <h3>index.html 만들기</h3>
+  <p class="easy"><b>쉽게 말하면</b>HTML 한 장에 로그인 버튼, 자료 목록, 관리자용 입력칸이 다 들어 있어요. 노란 부분은 2단계 칸의 값으로 자동으로 바뀌어 있어요.</p>
+  <ol>
+   <li>VS Code에서 <span class="ui">파일 → 새 파일</span>, 아래 코드를 <b>전체 복사</b>해서 붙여넣어요.</li>
+   <li>노란 부분(firebaseConfig, 관리자 이메일)이 내 값인지 확인해요.</li>
+   <li>이름을 <code>index.html</code>로 저장해요. 7단계에서 만드는 폴더 안 <code>public</code>에 넣을 거예요.</li>
+  </ol>
+  <p class="tip"><b>코드 읽는 순서</b>① Firebase 불러오기 → ② 내 설정값 → ③ 로그인·로그아웃 → ④ 자료 목록 실시간 표시 → ⑤ 관리자에게만 수정·삭제 버튼 → ⑥ 저장하기. 주석(<code>//</code>)에 한글 설명을 달아 두었어요.</p>
+  <div class="code"><div class="ch"><span>index.html (로그인 + 관리자 자료실)</span><button class="cp" type="button">복사</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;우리반 자료실&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+    button.main { background: #ff9800; border-color: #ff9800; color: #fff; font-weight: bold; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin: 4px 0; font: inherit; border: 1px solid #ccc; border-radius: 8px; }
+    #editor { background: #fff8e1; padding: 16px; border-radius: 12px; margin: 16px 0; }
+    .post { border: 1px solid #eee; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+    .post p { white-space: pre-wrap; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;우리반 자료실&lt;/h1&gt;
+
+  &lt;!-- 로그인 전 화면 --&gt;
+  &lt;div id="loginBox"&gt;
+    &lt;p&gt;로그인 후 이용할 수 있어요.&lt;/p&gt;
+    &lt;button id="loginBtn" class="main"&gt;Google로 로그인&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- 로그인 후 화면 --&gt;
+  &lt;div id="appBox" hidden&gt;
+    &lt;p&gt;&lt;span id="who"&gt;&lt;/span&gt; &lt;button id="logoutBtn"&gt;로그아웃&lt;/button&gt;&lt;/p&gt;
+
+    &lt;!-- 관리자에게만 보이는 입력칸 --&gt;
+    &lt;div id="editor" hidden&gt;
+      &lt;h3 id="formTitle"&gt;새 자료 올리기&lt;/h3&gt;
+      &lt;input id="title" placeholder="제목"&gt;
+      &lt;textarea id="content" rows="4" placeholder="내용 (링크도 적을 수 있어요)"&gt;&lt;/textarea&gt;
+      &lt;button id="saveBtn" class="main"&gt;저장&lt;/button&gt;
+      &lt;button id="cancelBtn" hidden&gt;취소&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div id="list"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+&lt;script type="module"&gt;
+  // ① Firebase 불러오기
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+           onSnapshot, query, orderBy, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+  // ② 내 설정값 (Firebase 콘솔에서 복사한 값)
+  const firebaseConfig = <span class="v" data-k="config">{
+    apiKey: "여기에-내-apiKey",
+    authDomain: "내프로젝트ID.firebaseapp.com",
+    projectId: "내프로젝트ID",
+    storageBucket: "내프로젝트ID.firebasestorage.app",
+    messagingSenderId: "000000000000",
+    appId: "1:000000000000:web:0000000000000000"
+  }</span>;
+
+  // 관리자 이메일 (보안 규칙과 똑같이 적기)
+  const ADMINS = [<span class="v" data-k="emailjs">"admin@gmail.com"</span>];
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const postsRef = collection(db, "posts");
+  const $ = (id) =&gt; document.getElementById(id);
+  let isAdmin = false, editingId = null, stopListening = null;
+
+  // ③ 로그인 · 로그아웃
+  $("loginBtn").onclick = () =&gt;
+    signInWithPopup(auth, new GoogleAuthProvider())
+      .catch((e) =&gt; alert("로그인 실패: " + e.message));
+  $("logoutBtn").onclick = () =&gt; signOut(auth);
+
+  // 로그인 상태가 바뀔 때마다 실행
+  onAuthStateChanged(auth, (user) =&gt; {
+    $("loginBox").hidden = !!user;
+    $("appBox").hidden = !user;
+    if (stopListening) { stopListening(); stopListening = null; }
+    if (!user) return;
+
+    isAdmin = ADMINS.includes(user.email.toLowerCase());
+    $("who").textContent = user.email + (isAdmin ? " (관리자)" : "");
+    $("editor").hidden = !isAdmin;
+
+    // ④ 자료 목록을 실시간으로 받아오기 (최신순)
+    const q = query(postsRef, orderBy("updatedAt", "desc"));
+    stopListening = onSnapshot(q, (snap) =&gt; {
+      $("list").innerHTML = "";
+      snap.forEach((d) =&gt; showPost(d.id, d.data()));
+      if (snap.empty) $("list").textContent = "아직 자료가 없어요.";
+    }, (e) =&gt; alert("읽기 실패: " + e.message));
+  });
+
+  // 자료 한 개를 화면에 그리기
+  function showPost(id, post) {
+    const box = document.createElement("div");
+    box.className = "post";
+    const h = document.createElement("h3");
+    h.textContent = post.title;
+    const p = document.createElement("p");
+    p.textContent = post.content;
+    box.append(h, p);
+
+    // ⑤ 관리자에게만 수정 · 삭제 버튼
+    if (isAdmin) {
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "수정";
+      editBtn.onclick = () =&gt; {
+        editingId = id;
+        $("title").value = post.title;
+        $("content").value = post.content;
+        $("formTitle").textContent = "자료 수정";
+        $("cancelBtn").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "삭제";
+      delBtn.onclick = async () =&gt; {
+        if (!confirm("정말 삭제할까요?")) return;
+        try { await deleteDoc(doc(db, "posts", id)); }
+        catch (e) { alert("삭제 실패: " + e.message); }
+      };
+      box.append(editBtn, " ", delBtn);
+    }
+    $("list").append(box);
+  }
+
+  // ⑥ 저장하기 (새 자료 또는 수정)
+  $("saveBtn").onclick = async () =&gt; {
+    const data = {
+      title: $("title").value.trim(),
+      content: $("content").value.trim(),
+      updatedAt: serverTimestamp()
+    };
+    if (!data.title) return alert("제목을 입력하세요.");
+    try {
+      if (editingId) await updateDoc(doc(db, "posts", editingId), data);
+      else await addDoc(postsRef, data);
+      resetForm();
+    } catch (e) {
+      alert("저장 실패: " + e.message);
+    }
+  };
+  $("cancelBtn").onclick = resetForm;
+
+  function resetForm() {
+    editingId = null;
+    $("title").value = "";
+    $("content").value = "";
+    $("formTitle").textContent = "새 자료 올리기";
+    $("cancelBtn").hidden = true;
+  }
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+ </div>
+</article>
+
+<style>
+.qa{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0 18px}
+.qa div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.qa div:first-child{border-top:0;background:var(--card);font-size:14px;color:var(--mut);font-weight:600}
+.qa span{padding:10px 14px;font-size:15px}
+.qa span:first-child code{font-size:13.5px}
+.qa span:last-child{font-weight:700}
+.sub-ol{counter-reset:s;list-style:none;padding:0!important}
+.sub-ol>li{counter-increment:s;position:relative;padding-inline-start:44px;margin:22px 0!important}
+.sub-ol>li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.tree{font:14px/1.7 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre;overflow-x:auto;margin:10px 0}
+.tree b{color:var(--acc)}
+</style>
+<article class="step" id="deploy">
+ <div class="sn">7단계<label class="done"><input type="checkbox" data-s="deploy">완료</label></div>
+ <div class="body">
+  <h3>Firebase Hosting으로 배포하기</h3>
+  <p class="easy"><b>쉽게 말하면</b>배달 프로그램으로 내 파일을 Firebase 건물에 올리고, 모두가 찾아올 주소를 받아요. 명령은 하나씩 복사 → 터미널에 붙여넣기 → <kbd>Enter</kbd>.</p>
+  <ol class="sub-ol">
+   <li><b>배달 프로그램 설치</b> (컴퓨터당 처음 한 번만)
+    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>npm install -g firebase-tools</code></pre></div>
+    Mac에서 권한 오류(EACCES)가 나면 앞에 <code>sudo</code>를 붙여 실행하고 Mac 비밀번호를 입력하세요. 입력해도 화면에 안 보이는 게 정상이에요.</li>
+   <li><b>Firebase에 로그인</b>
+    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>firebase login</code></pre></div>
+    브라우저가 열리면 2단계에서 쓴 Google 계정으로 허용해요. 사용 통계 수집을 묻는 질문은 <kbd>Y</kbd>든 <kbd>n</kbd>이든 상관없어요.</li>
+   <li><b>작업 폴더 만들고 들어가기</b>
+    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>mkdir my-webapp
+cd my-webapp</code></pre></div></li>
+   <li><b>초기 설정</b>
+    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>firebase init hosting</code></pre></div>
+    질문이 차례로 나오면 이렇게 답해요. 화살표 키로 고르고 <kbd>Enter</kbd>.
+    <div class="qa">
+     <div><span>화면에 나오는 질문</span><span>이렇게 답하기</span></div>
+     <div><span><code>Are you ready to proceed?</code></span><span>Y</span></div>
+     <div><span><code>Please select an option</code></span><span>Use an existing project → 내 프로젝트</span></div>
+     <div><span><code>What do you want to use as your public directory?</code></span><span>그냥 Enter (public)</span></div>
+     <div><span><code>Configure as a single-page app?</code></span><span>N</span></div>
+     <div><span><code>Set up automatic builds and deploys with GitHub?</code></span><span>N</span></div>
+     <div><span><code>File public/index.html already exists. Overwrite?</code></span><span>N (이 질문은 나올 때만)</span></div>
+    </div></li>
+   <li><b>내 index.html 넣기</b> · 탐색기(Finder)에서 <code>my-webapp/public</code> 폴더를 열고, Firebase가 만든 연습용 index.html을 6단계에서 저장한 내 파일로 바꿔요.
+    <div class="tree">my-webapp/
+├─ firebase.json
+├─ .firebaserc
+└─ public/
+   └─ index.html   <b>← 6단계에서 만든 내 파일로 교체!</b></div></li>
+   <li><b>배포!</b>
+    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>firebase deploy</code></pre></div>
+    마지막에 <code>Hosting URL</code>이 나오면 성공이에요. 내 웹앱 주소:<br>
+    <span class="lk u"><code data-t="https://{pid}.web.app">https://내프로젝트ID.web.app</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span></li>
+  </ol>
+  <p class="tip"><b>수정할 때는?</b>public 폴더의 index.html을 고치고 <code>firebase deploy</code>만 다시 실행하면 돼요. 터미널을 새로 열었다면 먼저 <code>cd my-webapp</code>.</p>
+  <p class="tip"><b>올리기 전 내 컴퓨터에서 미리 보기</b>파일을 더블클릭해서 열면(<code>file://</code>) 로그인이 안 돼요. 대신 아래 명령 후 <code>http://localhost:5000</code>으로 접속하세요. 끝낼 때는 <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+  <div class="code"><div class="ch"><span>터미널 (선택)</span><button class="cp" type="button">복사</button></div><pre><code>firebase serve --only hosting</code></pre></div>
+  <div class="lks"><span class="lk"><a href="https://console.firebase.google.com/project/_/hosting" data-t="https://console.firebase.google.com/project/{pid}/hosting" target="_blank" rel="noopener">Hosting 화면 ↗</a><button class="cp" type="button" aria-label="Hosting 화면 주소 복사">복사</button></span><span class="lk"><a href="https://firebase.google.com/docs/hosting/quickstart?hl=ko" target="_blank" rel="noopener">공식 Hosting 시작 가이드 ↗</a><button class="cp" type="button" aria-label="공식 Hosting 시작 가이드 주소 복사">복사</button></span></div>
+ </div>
+</article>
+
+<style>
+.chk{list-style:none;padding:0!important}
+.chk li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);margin:0!important}
+.chk li::before{content:"";flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--ok);margin-top:2px}
+</style>
+<article class="step" id="check">
+ <div class="sn">8단계<label class="done"><input type="checkbox" data-s="check">완료</label></div>
+ <div class="body">
+  <h3>확인하고 공유하기</h3>
+  <ul class="chk">
+   <li><span><b>관리자 계정</b>으로 로그인 → 입력칸이 보이고, 저장·수정·삭제가 된다.</span></li>
+   <li><span><b>다른 Google 계정</b>으로 로그인 → 목록만 보이고 입력칸이 없다.</span></li>
+   <li><span><b>로그아웃</b> 상태 → 로그인 버튼만 보인다.</span></li>
+   <li><span>Firestore 화면의 <span class="ui">데이터</span> 탭에서 <code>posts</code> 컬렉션에 글이 저장된 걸 직접 볼 수 있다.</span></li>
+  </ul>
+  <p>주소를 단톡방이나 QR코드로 공유하면 끝! 아래 두 주소 모두 같은 웹앱이에요.</p>
+  <span class="lk u"><code data-t="https://{pid}.web.app">https://내프로젝트ID.web.app</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span> <span class="lk u"><code data-t="https://{pid}.firebaseapp.com">https://내프로젝트ID.firebaseapp.com</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span>
+ </div>
+</article>
+</div>
+
+<style>
+.gh{--bg:light-dark(#1f2328,#0d1117);--ink:#f0f3f6;--mut:#aab4bf;--line:#3a424b;--card:light-dark(#272d34,#161b22);--acc:#3fb950;--hl:#5c4500;--warn:#3a1d1d;--ok:#3fb950;background:var(--bg);color:var(--ink);color-scheme:dark}
+.gh a{color:#7ee2a0}
+.gh .band{padding-top:60px}
+.gh .band h2{color:#fff}
+.gh .chips a{background:var(--card)}
+.gh .panel{border-color:#3fb950}
+.gh .ch .cp{background:#3fb950;color:#0d1117}
+</style>
+<section class="gh" id="gh">
+<div class="band"><div class="wrap">
+ <h2>B. GitHub Pages: 로그인 없이 바로 공개</h2>
+ <p>학습 자료, 안내 페이지, 포트폴리오처럼 ‘보여주기만’ 하면 될 때. 설치할 것 없이 브라우저만으로 끝나요.</p>
+ <nav class="chips scroll" aria-label="GitHub 단계">
+  <a href="#gh-repo" data-c="gh-repo">1 저장소</a><a href="#gh-upload" data-c="gh-upload">2 올리기</a><a href="#gh-pages" data-c="gh-pages">3 Pages 켜기</a><a href="#gh-url" data-c="gh-url">4 주소 확인</a><a href="#gh-edit" data-c="gh-edit">5 수정</a>
+ </nav>
+ <div class="panel">
+  <h4>내 GitHub 정보 입력</h4>
+  <p>넣으면 아래 링크와 주소가 내 것으로 바뀌어요.</p>
+  <div class="prow">
+   <label class="fld"><span>GitHub 아이디</span><input id="cfg-gh" type="text" autocomplete="off" autocapitalize="off" placeholder="my-github-id"></label>
+   <label class="fld"><span>저장소 이름</span><input id="cfg-repo" type="text" autocomplete="off" autocapitalize="off" placeholder="my-page"></label>
+  </div>
+ </div>
+</div></div>
+
+<div class="wrap steps">
+<article class="step" id="gh-repo">
+ <div class="sn">1단계<label class="done"><input type="checkbox" data-s="gh-repo">완료</label></div>
+ <div class="body">
+  <h3>가입하고 저장소 만들기</h3>
+  <p class="easy"><b>쉽게 말하면</b>저장소(Repository)는 인터넷 위에 있는 ‘내 폴더’예요.</p>
+  <ol>
+   <li>GitHub에 가입하고 로그인해요.</li>
+   <li>오른쪽 위 <span class="ui">+</span> → <span class="ui">New repository</span> (또는 아래 링크).</li>
+   <li><span class="ui">Repository name</span>에 이름을 적어요 (예: <code>my-page</code>). 영어 소문자·숫자·하이픈을 추천해요.</li>
+   <li><span class="ui">Public</span>을 고르고 <span class="ui">Create repository</span>.</li>
+  </ol>
+  <div class="lks"><span class="lk"><a href="https://github.com/signup" target="_blank" rel="noopener">GitHub 가입 ↗</a><button class="cp" type="button" aria-label="GitHub 가입 주소 복사">복사</button></span><span class="lk"><a href="https://github.com/new" target="_blank" rel="noopener">새 저장소 만들기 ↗</a><button class="cp" type="button" aria-label="새 저장소 만들기 주소 복사">복사</button></span></div>
+  <p class="tip"><b>짧은 주소 꿀팁</b>저장소 이름을 <code><span class="v" data-k="gh">내아이디</span>.github.io</code>로 만들면 주소가 <code>https://<span class="v" data-k="gh">내아이디</span>.github.io/</code>로 짧아져요. 계정당 하나만 가능해요.</p>
+ </div>
+</article>
+
+<article class="step" id="gh-upload">
+ <div class="sn">2단계<label class="done"><input type="checkbox" data-s="gh-upload">완료</label></div>
+ <div class="body">
+  <h3>HTML 파일 올리기</h3>
+  <ol>
+   <li>빈 저장소 화면에서 <span class="ui">uploading an existing file</span> 링크를 눌러요. (README가 있는 저장소라면 <span class="ui">Add file → Upload files</span>)</li>
+   <li><code>index.html</code>을 끌어다 놓아요. 이미지나 CSS 파일도 함께 올릴 수 있어요.</li>
+   <li>아래 초록색 <span class="ui">Commit changes</span>를 눌러요.</li>
+  </ol>
+  <p class="warn"><b>파일 이름은 꼭 index.html</b>첫 화면 파일은 소문자 <code>index.html</code>이어야 해요. <code>Index.HTML</code>이나 <code>강의.html</code>이면 주소로 들어갔을 때 404가 나요.</p>
+  <div class="lks"><span class="lk"><a href="https://github.com/내아이디/my-page/upload/main" data-t="https://github.com/{gh}/{repo}/upload/main" target="_blank" rel="noopener">내 저장소 업로드 화면 ↗</a><button class="cp" type="button" aria-label="내 저장소 업로드 화면 주소 복사">복사</button></span></div>
+  <p>연습용 파일이 없다면 이걸 복사해 <code>index.html</code>로 저장해 쓰세요.</p>
+  <div class="code"><div class="ch"><span>index.html (연습용 공개 페이지)</span><button class="cp" type="button">복사</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;나의 첫 웹페이지&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 16px; line-height: 1.7; }
+    h1 { color: #1f883d; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin: 12px 0; }
+    a.btn { display: inline-block; padding: 10px 16px; background: #1f2328; color: #fff; border-radius: 8px; text-decoration: none; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;안녕하세요!&lt;/h1&gt;
+  &lt;p&gt;GitHub Pages로 올린 나의 첫 웹페이지입니다. 로그인 없이 누구나 볼 수 있어요.&lt;/p&gt;
+
+  &lt;div class="card"&gt;
+    &lt;h3&gt;1주차 자료&lt;/h3&gt;
+    &lt;p&gt;여기에 수업 내용이나 링크를 적어 보세요.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="card"&gt;
+    &lt;h3&gt;2주차 자료&lt;/h3&gt;
+    &lt;p&gt;카드를 복사해서 계속 늘릴 수 있어요.&lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;a class="btn" href="https://github.com/<span class="v" data-k="gh">내아이디</span>"&gt;내 GitHub 보러 가기&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+ </div>
+</article>
+
+<article class="step" id="gh-pages">
+ <div class="sn">3단계<label class="done"><input type="checkbox" data-s="gh-pages">완료</label></div>
+ <div class="body">
+  <h3>Pages 켜기</h3>
+  <ol>
+   <li>저장소 위쪽 <span class="ui">Settings</span> → 왼쪽 메뉴 <span class="ui">Pages</span>.</li>
+   <li><span class="ui">Build and deployment</span>의 Source를 <span class="ui">Deploy from a branch</span>로.</li>
+   <li>Branch는 <span class="ui">main</span>, 폴더는 <span class="ui">/ (root)</span> → <span class="ui">Save</span>.</li>
+  </ol>
+  <div class="lks"><span class="lk"><a href="https://github.com/내아이디/my-page/settings/pages" data-t="https://github.com/{gh}/{repo}/settings/pages" target="_blank" rel="noopener">내 저장소 Pages 설정 열기 ↗</a><button class="cp" type="button" aria-label="내 저장소 Pages 설정 열기 주소 복사">복사</button></span></div>
+ </div>
+</article>
+
+<article class="step" id="gh-url">
+ <div class="sn">4단계<label class="done"><input type="checkbox" data-s="gh-url">완료</label></div>
+ <div class="body">
+  <h3>주소 확인하기</h3>
+  <ol>
+   <li>1~2분 기다린 뒤 Pages 화면을 새로고침하면 위쪽에 <span class="ui">Your site is live at …</span>이 나와요.</li>
+   <li>이게 내 페이지 주소예요. 누구나 로그인 없이 볼 수 있어요.<br><span class="lk u"><code data-t="https://{gh}.github.io/{repo}/">https://내아이디.github.io/my-page/</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span></li>
+   <li>진행 상황은 저장소의 <span class="ui">Actions</span> 탭에서 볼 수 있어요. 초록 체크가 뜨면 완료.</li>
+  </ol>
+ </div>
+</article>
+
+<article class="step" id="gh-edit">
+ <div class="sn">5단계<label class="done"><input type="checkbox" data-s="gh-edit">완료</label></div>
+ <div class="body">
+  <h3>내용 수정하기</h3>
+  <ol>
+   <li>저장소에서 <code>index.html</code>을 클릭 → 연필 아이콘(Edit) → 고친 뒤 <span class="ui">Commit changes</span>.</li>
+   <li>또는 고친 파일을 같은 이름으로 다시 업로드하면 교체돼요.</li>
+   <li>1분쯤 뒤 반영돼요. 그대로 보이면 강력 새로고침: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Mac은 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>).</li>
+  </ol>
+  <p class="warn"><b>공개 저장소 주의</b>올린 파일은 누구나 볼 수 있어요. 비밀번호나 학생 개인정보는 절대 넣지 마세요.</p>
+ </div>
+</article>
+</div>
+</section>
+
+<section class="sec" id="combo"><div class="wrap">
+ <h2>보너스: GitHub에 올리고 Firebase 로그인만 빌려 쓰기</h2>
+ <p class="sub">A의 6단계 index.html을 GitHub Pages에 그대로 올려도 작동해요. 로그인과 데이터는 어차피 Firebase가 처리하거든요. 딱 하나만 추가하면 됩니다.</p>
+ <div class="body" style="margin-top:22px">
+  <ol>
+   <li>Firebase 콘솔 <span class="ui">Authentication</span> → <span class="ui">설정(Settings)</span> 탭 → <span class="ui">승인된 도메인(Authorized domains)</span>.</li>
+   <li><span class="ui">도메인 추가</span>를 누르고 아래 값을 붙여넣기 → 추가.<br><span class="lk u"><code data-t="{gh}.github.io">내아이디.github.io</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span></li>
+   <li>이걸 안 하면 로그인할 때 <code>auth/unauthorized-domain</code> 오류가 나요.</li>
+  </ol>
+  <div class="lks"><span class="lk"><a href="https://console.firebase.google.com/project/_/authentication/settings" data-t="https://console.firebase.google.com/project/{pid}/authentication/settings" target="_blank" rel="noopener">Authentication 설정 열기 ↗</a><button class="cp" type="button" aria-label="Authentication 설정 열기 주소 복사">복사</button></span></div>
+ </div>
+</div></section>
+
+<style>
+#faq{background:var(--card);border-block:1px solid var(--line)}
+.faq{max-width:900px;margin-top:24px}
+.faq details{background:var(--bg);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.faq summary{cursor:pointer;padding:16px 18px;font-weight:700;font-size:16.5px;min-height:44px;list-style-position:outside;margin-inline-start:18px}
+.faq details>div{padding:0 22px 16px}
+.faq p{margin:6px 0}
+</style>
+<section class="sec" id="faq"><div class="wrap">
+ <h2>막혔을 때: 자주 나오는 오류</h2>
+ <p class="sub">오류 문구의 핵심 단어로 찾아보세요. 브라우저에서 <kbd>F12</kbd> → <span class="ui">Console</span> 탭을 열면 빨간 글씨로 원인이 나와요.</p>
+ <div class="faq">
+  <details><summary>‘firebase’ 명령을 찾을 수 없다고 나와요 (command not found)</summary><div><p>Node.js를 설치한 뒤 <b>터미널을 껐다 다시 켜야</b> 해요. 그래도 안 되면 7단계 ①의 설치 명령을 다시 실행하세요.</p></div></details>
+  <details><summary>PowerShell: “이 시스템에서 스크립트를 실행할 수 없으므로…”</summary><div><p>Windows 보안 설정 때문이에요. 아래 명령을 실행하고 <kbd>Y</kbd>를 입력한 뒤 다시 시도하세요.</p><div class="code"><div class="ch"><span>PowerShell</span><button class="cp" type="button">복사</button></div><pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre></div></div></details>
+  <details><summary>Mac: EACCES 권한 오류</summary><div><p>설치 명령 앞에 <code>sudo</code>를 붙이고 Mac 비밀번호를 입력하세요.</p><div class="code"><div class="ch"><span>터미널 (Mac)</span><button class="cp" type="button">복사</button></div><pre><code>sudo npm install -g firebase-tools</code></pre></div></div></details>
+  <details><summary>로그인 버튼을 눌러도 반응이 없어요</summary><div><p>① 브라우저의 팝업 차단을 풀어주세요. ② 파일을 더블클릭해서 열었다면(<code>file://</code>) 로그인이 안 돼요. 배포 주소나 <code>firebase serve</code> 미리 보기 주소로 열어주세요. ③ 3단계에서 Google 로그인을 ‘사용 설정’하고 저장했는지 확인하세요.</p></div></details>
+  <details><summary>auth/unauthorized-domain</summary><div><p>지금 주소가 승인된 도메인에 없어요. 보너스 섹션처럼 Authentication → 설정 → 승인된 도메인에 지금 주소의 도메인을 추가하세요.</p></div></details>
+  <details><summary>Missing or insufficient permissions</summary><div><p>보안 규칙이 막은 거예요. ① 로그인했나요? ② 5단계에서 <span class="ui">게시</span>를 눌렀나요? ③ 규칙의 이메일과 코드의 <code>ADMINS</code> 이메일이 로그인한 계정과 글자 하나까지 같나요? ④ 컬렉션 이름이 둘 다 <code>posts</code>인가요?</p></div></details>
+  <details><summary>관리자인데 입력칸이 안 보여요</summary><div><p>코드의 <code>ADMINS</code> 목록에 내 이메일이 없어서예요. 2단계 칸에 이메일을 고쳐 넣고 6단계 코드를 다시 복사해 <code>public/index.html</code>에 붙여넣은 뒤 <code>firebase deploy</code>.</p></div></details>
+  <details><summary>GitHub Pages 주소로 들어가면 404가 떠요</summary><div><p>① 파일 이름이 소문자 <code>index.html</code>인가요? ② Pages 설정에서 <span class="ui">Save</span>를 눌렀나요? ③ 1~2분 기다렸나요? ④ 주소 끝의 저장소 이름 대소문자가 맞나요?</p></div></details>
+  <details><summary>돈이 나가지는 않나요?</summary><div><p>Firebase는 무료 요금제(Spark)로 시작하면 카드 등록이 필요 없고, 무료 한도를 넘으면 그 기능이 잠시 멈출 뿐 자동으로 결제되지 않아요. 강의나 한 반 규모 자료실이면 보통 무료 한도로 충분해요. 정확한 한도는 가격 페이지에서 확인하세요. GitHub Pages는 공개 저장소면 무료예요.</p><div class="lks"><span class="lk"><a href="https://firebase.google.com/pricing?hl=ko" target="_blank" rel="noopener">Firebase 가격 페이지 ↗</a><button class="cp" type="button" aria-label="Firebase 가격 페이지 주소 복사">복사</button></span></div></div></details>
+ </div>
+</div></section>
+
+<style>
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px;margin-top:24px}
+.lgrid h3{font-size:17px;margin-bottom:6px}
+.lgrid .lks{flex-direction:column;align-items:flex-start;margin:0}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--mut);font-size:14px}
+</style>
+<section class="sec" id="links"><div class="wrap">
+ <h2>링크 모음</h2>
+ <p class="sub">수업 중 바로 띄울 수 있게 한곳에 모았어요. ↗를 누르면 새 탭에서 열리고, ‘복사’는 주소만 복사해요. 내 정보를 입력했다면 내 프로젝트 주소로 바뀌어 있어요.</p>
+ <div class="lgrid">
+  <div><h3>Firebase</h3><div class="lks"><span class="lk"><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase 콘솔 ↗</a><button class="cp" type="button" aria-label="Firebase 콘솔 주소 복사">복사</button></span><span class="lk"><a href="https://console.firebase.google.com/project/_/authentication/providers" data-t="https://console.firebase.google.com/project/{pid}/authentication/providers" target="_blank" rel="noopener">Authentication 로그인 방법 ↗</a><button class="cp" type="button" aria-label="Authentication 로그인 방법 주소 복사">복사</button></span><span class="lk"><a href="https://console.firebase.google.com/project/_/authentication/settings" data-t="https://console.firebase.google.com/project/{pid}/authentication/settings" target="_blank" rel="noopener">승인된 도메인 ↗</a><button class="cp" type="button" aria-label="승인된 도메인 주소 복사">복사</button></span><span class="lk"><a href="https://console.firebase.google.com/project/_/firestore" data-t="https://console.firebase.google.com/project/{pid}/firestore" target="_blank" rel="noopener">Firestore ↗</a><button class="cp" type="button" aria-label="Firestore 주소 복사">복사</button></span><span class="lk"><a href="https://console.firebase.google.com/project/_/hosting" data-t="https://console.firebase.google.com/project/{pid}/hosting" target="_blank" rel="noopener">Hosting ↗</a><button class="cp" type="button" aria-label="Hosting 주소 복사">복사</button></span></div></div>
+  <div><h3>GitHub</h3><div class="lks"><span class="lk"><a href="https://github.com/signup" target="_blank" rel="noopener">GitHub 가입 ↗</a><button class="cp" type="button" aria-label="GitHub 가입 주소 복사">복사</button></span><span class="lk"><a href="https://github.com/new" target="_blank" rel="noopener">새 저장소 만들기 ↗</a><button class="cp" type="button" aria-label="새 저장소 만들기 주소 복사">복사</button></span><span class="lk"><a href="https://github.com/내아이디/my-page" data-t="https://github.com/{gh}/{repo}" target="_blank" rel="noopener">내 저장소 ↗</a><button class="cp" type="button" aria-label="내 저장소 주소 복사">복사</button></span><span class="lk"><a href="https://github.com/내아이디/my-page/settings/pages" data-t="https://github.com/{gh}/{repo}/settings/pages" target="_blank" rel="noopener">내 Pages 설정 ↗</a><button class="cp" type="button" aria-label="내 Pages 설정 주소 복사">복사</button></span><span class="lk"><a href="https://docs.github.com/ko/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">GitHub Pages 공식 안내 ↗</a><button class="cp" type="button" aria-label="GitHub Pages 공식 안내 주소 복사">복사</button></span></div></div>
+  <div><h3>공식 문서 · 도구</h3><div class="lks"><span class="lk"><a href="https://nodejs.org/ko" target="_blank" rel="noopener">Node.js ↗</a><button class="cp" type="button" aria-label="Node.js 주소 복사">복사</button></span><span class="lk"><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code ↗</a><button class="cp" type="button" aria-label="VS Code 주소 복사">복사</button></span><span class="lk"><a href="https://firebase.google.com/docs/web/setup?hl=ko" target="_blank" rel="noopener">웹 앱에 Firebase 추가 ↗</a><button class="cp" type="button" aria-label="웹 앱에 Firebase 추가 주소 복사">복사</button></span><span class="lk"><a href="https://firebase.google.com/docs/auth/web/google-signin?hl=ko" target="_blank" rel="noopener">Google 로그인 가이드 ↗</a><button class="cp" type="button" aria-label="Google 로그인 가이드 주소 복사">복사</button></span><span class="lk"><a href="https://firebase.google.com/docs/firestore/security/get-started?hl=ko" target="_blank" rel="noopener">보안 규칙 시작하기 ↗</a><button class="cp" type="button" aria-label="보안 규칙 시작하기 주소 복사">복사</button></span><span class="lk"><a href="https://firebase.google.com/docs/hosting/quickstart?hl=ko" target="_blank" rel="noopener">Hosting 시작하기 ↗</a><button class="cp" type="button" aria-label="Hosting 시작하기 주소 복사">복사</button></span></div></div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">강의용 자료 · Firebase와 GitHub 화면의 메뉴 이름·위치는 업데이트에 따라 조금 다를 수 있어요. 메뉴가 안 보이면 각 사이트의 검색창을 이용하세요.</div></footer>
+
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1d1810;color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF_CONFIG=document.querySelector('.v[data-k=config]')?.textContent||'';
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);return true}catch(e){
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('.cp');if(!b)return;
+ let text='';const code=b.closest('.code');const lk=b.closest('.lk');
+ if(code)text=code.querySelector('code').textContent;
+ else if(lk){const a=lk.querySelector('a');text=a?a.href:lk.querySelector('code').textContent}
+ const ok=await copyText(text);
+ if(ok){const old=b.textContent;b.textContent='복사됨';b.classList.add('did');setTimeout(()=>{b.textContent=old;b.classList.remove('did')},1400);toast(code?'코드를 복사했어요. 붙여넣기 하세요!':'주소를 복사했어요')}
+ else toast('복사가 막혔어요. 드래그해서 직접 복사해 주세요');
+});
+
+/* personalize */
+const F=['cfg-email','cfg-config','cfg-gh','cfg-repo'];
+const saved=store.get('wa-fields',{});
+F.forEach(id=>{if(saved[id]&&!$(id).value)$(id).value=saved[id]});
+function update(){
+ const v={};F.forEach(id=>v[id]=$(id).value);store.set('wa-fields',v);
+ let emails=v['cfg-email'].split(/[,\s;]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^[^@\s]+@[^@\s]+$/.test(s));
+ if(!emails.length)emails=['admin@gmail.com'];
+ const m=v['cfg-config'].match(/\{[\s\S]*\}/);
+ const pidM=v['cfg-config'].match(/projectId\s*:\s*["']([^"']+)["']/);
+ const pid=pidM?pidM[1]:'';
+ const st=$('cfg-stat');
+ if(pid){st.textContent='✓ 프로젝트 ID “'+pid+'” 인식! 아래 코드와 링크에 반영했어요.';st.className='stat ok'}
+ else if(v['cfg-config'].trim()){st.textContent='projectId를 찾지 못했어요. 중괄호 { } 전체를 붙여넣었는지 확인하세요.';st.className='stat no'}
+ else{st.textContent='아직 설정값이 없어요. 콘솔에서 복사해 붙여넣으세요.';st.className='stat no'}
+ const clean=s=>s.trim().replace(/[^A-Za-z0-9._-]/g,'');
+ const gh=clean(v['cfg-gh']),repo=clean(v['cfg-repo']);
+ const val={email:emails.map(x=>"'"+x+"'").join(', '),emailjs:emails.map(x=>'"'+x+'"').join(', '),emailshow:emails.join(', '),config:m&&pid?m[0]:DEF_CONFIG,pid:pid||'내프로젝트ID',gh:gh||'내아이디',repo:repo||'my-page'};
+ document.querySelectorAll('.v').forEach(s=>{if(val[s.dataset.k]!=null)s.textContent=val[s.dataset.k]});
+ const fill=(t,href)=>t.replace(/\{pid\}/g,href?(pid||'_'):val.pid).replace(/\{gh\}/g,val.gh).replace(/\{repo\}/g,val.repo);
+ document.querySelectorAll('[data-t]').forEach(el=>{if(el.tagName==='A')el.href=fill(el.dataset.t,true);else el.textContent=fill(el.dataset.t,false)});
+}
+F.forEach(id=>$(id).addEventListener('input',update));
+update();
+
+/* progress */
+const boxes=[...document.querySelectorAll('.done input')];
+const done=store.get('wa-done',{});
+function prog(){
+ const n=boxes.filter(b=>b.checked).length;
+ $('pt').textContent=n+'/'+boxes.length+' 완료';$('pb').style.width=(n/boxes.length*100)+'%';
+ boxes.forEach(b=>{const c=document.querySelector('[data-c="'+b.dataset.s+'"]');if(c)c.classList.toggle('ok',b.checked)});
+}
+boxes.forEach(b=>{b.checked=!!done[b.dataset.s];b.addEventListener('change',()=>{done[b.dataset.s]=b.checked;store.set('wa-done',done);prog();if(b.checked)toast('잘했어요! 다음 단계로')})});
+prog();
+
+/* zoom for projector */
+let z=store.get('wa-zoom',1);
+const main=$('main');
+function setZ(n){z=Math.min(1.6,Math.max(.8,Math.round(n*10)/10));main.style.zoom=z;store.set('wa-zoom',z)}
+setZ(z);
+$('zin').addEventListener('click',()=>{setZ(z+.1);toast('글자 크기 '+Math.round(z*100)+'%')});
+$('zout').addEventListener('click',()=>{setZ(z-.1);toast('글자 크기 '+Math.round(z*100)+'%')});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#cfg-email,#cfg-config,#cfg-gh,#cfg-repo').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
