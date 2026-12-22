@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HTML을 웹앱으로 배포하기</title>
-<meta name="claude:search" content="Firebase와 GitHub Pages로 HTML 파일을 웹앱으로 배포하는 과정을 단계별로 설명하는 한국어 강의용 페이지입니다. 로그인과 관리자 전용 저장·수정 기능이 있는 예제 코드, 보안 규칙, 터미널 명령을 버튼으로 복사하고 콘솔 링크를 바로 열 수 있습니다. 주황색 Firebase 구간과 어두운 GitHub 구간으로 나뉜 튜토리얼, 체크리스트, 실습 가이드 형태입니다.">
+<meta name="claude:search" content="Firebase와 GitHub Pages로 HTML 파일을 웹앱으로 배포하는 과정을 단계별로 설명하는 한국어 강의용 페이지입니다. 관리자만 로그인, 학생·관리자 아이디 로그인, Google 로그인 중 골라 볼 수 있는 예제 코드, 보안 규칙, 터미널 명령을 버튼으로 복사하고 콘솔 링크를 바로 열 수 있습니다. 주황색 Firebase 구간과 어두운 GitHub 구간으로 나뉜 튜토리얼, 체크리스트, 실습 가이드 형태입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14110d);--ink:light-dark(#1d1810,#f2ece3);--mut:light-dark(#5c5246,#b3a896);--line:light-dark(#eadfce,#3a3126);--card:light-dark(#fffaf1,#1d1913);--fb:light-dark(#ffc02e,#3b2706);--acc:light-dark(#c94400,#ff9a4d);--hl:light-dark(#ffe27a,#5c4500);--ok:light-dark(#1a7f37,#3fb950);--no:light-dark(#c62828,#ff7b72);--warn:light-dark(#fff0ea,#341810);--codebg:#16191d;--codeink:#e8edf2}
@@ -16,6 +16,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.02em}a{color:var(--acc)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .v{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -38,7 +39,7 @@ button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--acc);o
 <header class="top"><div class="wrap">
  <span class="brand">웹앱 배포 교실</span>
  <nav class="nav scroll" aria-label="목차">
-  <a href="#big">큰 그림</a><a href="#fb">A. Firebase (로그인)</a><a href="#gh">B. GitHub Pages</a><a href="#combo">보너스</a><a href="#faq">문제 해결</a><a href="#links">링크 모음</a>
+  <a href="#big">큰 그림</a><a href="#type">방식 고르기</a><a href="#fb">A. Firebase (로그인)</a><a href="#gh">B. GitHub Pages</a><a href="#combo">보너스</a><a href="#faq">문제 해결</a><a href="#links">링크 모음</a>
  </nav>
  <div class="prog" title="완료한 단계"><i><b id="pb"></b></i><span id="pt">0/13 완료</span></div>
  <div class="zoom" aria-label="글자 크기"><button id="zout" type="button" aria-label="글자 작게">가−</button><button id="zin" type="button" aria-label="글자 크게">가+</button></div>
@@ -80,8 +81,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 <section class="hero"><div class="wrap">
  <div>
   <h1>내 HTML 한 장을<br>모두가 쓰는 웹앱으로</h1>
-  <p class="lead">로그인하고, 관리자만 자료를 올리고 고칠 수 있는 웹앱을 Firebase에 올리는 법. 로그인이 필요 없다면 GitHub Pages로 더 간단하게. 코드와 링크는 버튼 한 번으로 복사하세요.</p>
-  <div class="cta"><a class="btn p" href="#fb">로그인 필요 → Firebase</a><a class="btn" href="#gh">로그인 불필요 → GitHub</a></div>
+  <p class="lead">관리자만 로그인할까, 학생도 아이디로 로그인할까, Google 계정을 쓸까? 내 수업에 맞는 방식을 골라 Firebase에 올려 보세요. 저장이 필요 없다면 GitHub Pages로 더 간단하게. 코드와 링크는 버튼 한 번으로 복사하세요.</p>
+  <div class="cta"><a class="btn p" href="#type">로그인 방식 고르기</a><a class="btn" href="#gh">로그인 불필요 → GitHub</a></div>
   <p class="meta">Firebase 과정 약 40분 · GitHub 과정 약 10분 · 각 단계의 ‘완료’를 체크하면 위쪽 진행 막대가 채워져요.</p>
  </div>
  <div class="fork" aria-label="어떤 방법을 고를지 보여주는 갈림길 그림">
@@ -123,22 +124,54 @@ th.fa{color:var(--acc)}th.ga{color:var(--ok)}
  <p class="sub">Firebase가 해주는 일을 건물에 빗대면 네 가지예요. 이 네 단어만 기억하면 아래 과정이 쉽게 읽혀요.</p>
  <ol class="ana">
   <li><b>Hosting</b><strong>건물과 주소</strong><p>내 HTML을 인터넷에 올려, 누구나 주소로 찾아오게 해요.</p></li>
-  <li><b>Authentication</b><strong>출입 경비원</strong><p>“누구세요?”를 확인해요. 이번엔 Google 계정으로 로그인.</p></li>
+  <li><b>Authentication</b><strong>출입 경비원</strong><p>“누구세요?”를 확인해요. 아이디·비밀번호 또는 Google 계정.</p></li>
   <li><b>Firestore</b><strong>공용 사물함</strong><p>글·자료 같은 데이터를 보관해요. 새로고침해도, 다른 기기에서도 그대로.</p></li>
   <li><b>보안 규칙</b><strong>사물함 열쇠</strong><p>“관리자만 넣고 뺄 수 있다”를 서버가 지켜주는 진짜 자물쇠.</p></li>
  </ol>
  <table class="stack">
   <thead><tr><th>비교</th><th class="fa">A. Firebase</th><th class="ga">B. GitHub Pages</th></tr></thead>
   <tbody>
-   <tr><td>로그인</td><td>가능 (Google 계정)</td><td>없음</td></tr>
+   <tr><td>로그인</td><td>가능 (3가지 방식 중 선택)</td><td>없음</td></tr>
    <tr><td>데이터 저장·수정</td><td>가능, 웹 화면에서 바로</td><td>불가, 파일 내용만 보여줌</td></tr>
-   <tr><td>관리자</td><td>보안 규칙에 적은 이메일</td><td>저장소 주인(과 초대한 사람)만 파일 수정</td></tr>
-   <tr><td>준비물</td><td>Google 계정, Node.js, 터미널</td><td>GitHub 계정, 웹 브라우저</td></tr>
+   <tr><td>관리자</td><td>보안 규칙에 적은 계정</td><td>저장소 주인(과 초대한 사람)만 파일 수정</td></tr>
+   <tr><td>준비물</td><td>선생님 Google 계정, Node.js, 터미널</td><td>GitHub 계정, 웹 브라우저</td></tr>
    <tr><td>주소 모양</td><td><code>프로젝트ID.web.app</code></td><td><code>아이디.github.io/저장소</code></td></tr>
    <tr><td>단계 수</td><td>8단계, 보통</td><td>5단계, 쉬움</td></tr>
    <tr><td>비용</td><td>소규모는 무료 요금제(Spark)로 충분</td><td>공개 저장소는 무료</td></tr>
   </tbody>
  </table>
+</div></section>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 30px}
+.pick label{display:block;border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;background:var(--bg)}
+.pick label:has(input:checked){border-color:var(--acc);background:var(--card);box-shadow:0 10px 30px -16px var(--acc)}
+.pick input{width:22px;height:22px;accent-color:var(--acc);margin:0 0 8px}
+.pick strong{display:block;font-size:20px;line-height:1.3}
+.pick p{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.pick em{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:10px;color:var(--acc)}
+@media(max-width:800px){.pick{grid-template-columns:minmax(0,1fr)}}
+.now{font-weight:700}
+</style>
+<section class="sec" id="type" style="padding-top:0"><div class="wrap">
+ <h2>내 수업에 맞는 로그인 방식 고르기</h2>
+ <p class="sub">하나를 누르면 아래 3단계(로그인), 5단계(규칙), 6단계(코드), 8단계(확인)가 그 방식으로 바뀌어요.</p>
+ <div class="pick" role="radiogroup" aria-label="로그인 방식">
+  <label><input type="radio" name="mode" value="admin" checked><strong>① 관리자만 로그인</strong><p>학생은 로그인 없이 바로 보고, 선생님만 로그인해서 올리고 고쳐요.</p><em>예: 공지, 수업 자료실</em></label>
+  <label><input type="radio" name="mode" value="student"><strong>② 학생 + 관리자<br>아이디 로그인</strong><p>학생은 선생님이 만들어 준 아이디·비밀번호로 로그인. 학생 Google 계정은 필요 없어요.</p><em>예: 우리 반만 보는 자료</em></label>
+  <label><input type="radio" name="mode" value="google"><strong>③ Google 계정 로그인</strong><p>학생과 선생님 모두 ‘Google로 로그인’ 버튼을 눌러요. 비밀번호를 따로 관리하지 않아요.</p><em>예: 학교 계정이 있는 학급</em></label>
+ </div>
+ <h3 style="font-size:22px;margin-bottom:8px">Google 계정은 누구에게 필요할까?</h3>
+ <table class="stack">
+  <thead><tr><th>상황</th><th>선생님(만드는 사람)</th><th>관리자 로그인</th><th>학생</th></tr></thead>
+  <tbody>
+   <tr><td>① 관리자만</td><td>Google 계정 필요</td><td>아이디·비밀번호</td><td>아무것도 필요 없음</td></tr>
+   <tr><td>② 학생+관리자</td><td>Google 계정 필요</td><td>아이디·비밀번호</td><td>아이디·비밀번호 (Google 불필요)</td></tr>
+   <tr><td>③ Google 로그인</td><td>Google 계정 필요</td><td>Google 계정</td><td>Google 계정 필요</td></tr>
+   <tr><td>GitHub Pages</td><td>GitHub 계정 필요</td><td>로그인 없음</td><td>아무것도 필요 없음</td></tr>
+  </tbody>
+ </table>
+ <p class="tip" style="margin-top:18px"><b>헷갈리지 마세요</b>Firebase 콘솔에 들어가 프로젝트를 만들고 배포하는 <b>선생님의 Google 계정</b>은 세 방식 모두 필요해요. 웹앱 화면에서 쓰는 로그인 계정과는 별개예요.</p>
 </div></section>
 
 <style>
@@ -189,7 +222,7 @@ kbd{font:600 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <section class="band a" id="fb"><div class="wrap">
  <h2>A. Firebase: 로그인 + 관리자 웹앱</h2>
- <p>완성하면 누구나 Google로 로그인해 자료를 볼 수 있고, <b>관리자만</b> 올리기·수정·삭제를 할 수 있어요. 예제는 ‘우리반 자료실’입니다.</p>
+ <p><span class="now" data-m="admin">선택: ① 관리자만 로그인.</span><span class="now" data-m="student" hidden>선택: ② 학생 + 관리자 아이디 로그인.</span><span class="now" data-m="google" hidden>선택: ③ Google 계정 로그인.</span> 어떤 방식이든 올리기·수정·삭제는 <b>관리자만</b> 할 수 있어요. <a href="#type" style="color:inherit">방식 바꾸기</a></p>
  <nav class="chips scroll" aria-label="Firebase 단계">
   <a href="#prep" data-c="prep">1 준비물</a><a href="#project" data-c="project">2 프로젝트</a><a href="#auth" data-c="auth">3 로그인 켜기</a><a href="#db" data-c="db">4 데이터베이스</a><a href="#rules" data-c="rules">5 관리자 규칙</a><a href="#code" data-c="code">6 HTML 코드</a><a href="#deploy" data-c="deploy">7 배포</a><a href="#check" data-c="check">8 확인</a>
  </nav>
@@ -244,7 +277,7 @@ npm -v</code></pre></div>
   <div class="panel" id="mine">
    <h4>내 설정 입력</h4>
    <p>여기에 넣은 값으로 아래의 코드·규칙·링크가 전부 내 것으로 바뀌어요. 바뀌는 부분은 <span class="v">노란색</span>으로 표시돼요. 이 브라우저에만 기억됩니다.</p>
-   <label class="fld"><span>관리자 Google 이메일 (여러 명이면 쉼표로)</span><input id="cfg-email" type="text" inputmode="email" autocomplete="off" placeholder="admin@gmail.com, teacher@gmail.com"></label>
+   <label class="fld" data-m="google" hidden><span>관리자 Google 이메일 (여러 명이면 쉼표로)</span><input id="cfg-email" type="text" inputmode="email" autocomplete="off" placeholder="admin@gmail.com, teacher@gmail.com"></label>
    <label class="fld"><span>firebaseConfig 붙여넣기</span><textarea id="cfg-config" spellcheck="false" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  …&#10;};"></textarea></label>
    <p class="stat no" id="cfg-stat">아직 설정값이 없어요. 콘솔에서 복사해 붙여넣으세요.</p>
   </div>
@@ -256,14 +289,31 @@ npm -v</code></pre></div>
  <div class="sn">3단계<label class="done"><input type="checkbox" data-s="auth">완료</label></div>
  <div class="body">
   <h3>로그인 기능 켜기 (Authentication)</h3>
-  <p class="easy"><b>쉽게 말하면</b>경비원을 고용하는 단계예요. “Google 계정이 있으면 들어오세요”라고 정해줍니다.</p>
+  <p class="easy"><b>쉽게 말하면</b>경비원에게 “어떤 출입증을 받을지” 알려주는 단계예요.</p>
   <ol>
-   <li>콘솔 왼쪽 메뉴에서 <span class="ui">Authentication</span>을 눌러요. 안 보이면 위쪽 검색창에 ‘Authentication’을 입력하세요. 메뉴 위치가 바뀌어도 검색하면 바로 나와요.</li>
+   <li>콘솔 왼쪽 메뉴에서 <span class="ui">Authentication</span>을 눌러요. 안 보이면 위쪽 검색창에 입력하세요.</li>
    <li><span class="ui">시작하기</span> → <span class="ui">로그인 방법(Sign-in method)</span> 탭.</li>
-   <li><span class="ui">Google</span>을 고르고 <span class="ui">사용 설정</span>을 켠 뒤, 프로젝트 지원 이메일을 선택하고 <span class="ui">저장</span>.</li>
+   <li data-m="admin student"><span class="ui">이메일/비밀번호</span>를 고르고 첫 번째 <span class="ui">사용 설정</span>만 켠 뒤 <span class="ui">저장</span>. (‘이메일 링크’는 끈 채로)</li>
+   <li data-m="google" hidden><span class="ui">Google</span>을 고르고 <span class="ui">사용 설정</span>을 켠 뒤, 프로젝트 지원 이메일을 선택하고 <span class="ui">저장</span>.</li>
   </ol>
   <div class="lks"><span class="lk"><a href="https://console.firebase.google.com/project/_/authentication/providers" data-t="https://console.firebase.google.com/project/{pid}/authentication/providers" target="_blank" rel="noopener">로그인 방법 화면 바로 열기 ↗</a><button class="cp" type="button" aria-label="로그인 방법 화면 바로 열기 주소 복사">복사</button></span></div>
-  <p class="tip"><b>참고</b>같은 화면에서 이메일/비밀번호 로그인도 켤 수 있지만, 이번 강의 코드는 Google 로그인 기준이에요.</p>
+
+  <div data-m="admin student">
+   <h4>관리자 계정 만들기</h4>
+   <ol>
+    <li><span class="ui">사용자(Users)</span> 탭 → <span class="ui">사용자 추가</span>.</li>
+    <li>이메일 칸에 아래처럼 적고, 비밀번호(6자 이상, 길게 추천)를 정해 추가해요.<br><span class="lk u"><code>admin@class.local</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span></li>
+    <li>웹앱에서는 아이디 <code>admin</code>만 입력하면 돼요. 코드가 뒤에 <code>@class.local</code>을 붙여줘요. 실제 메일 주소가 아니어도 됩니다.</li>
+    <li>방금 생긴 줄의 <span class="ui">사용자 UID</span>(긴 영문·숫자)를 복사해 아래 칸에 붙여넣어요.</li>
+   </ol>
+   <div class="panel">
+    <label class="fld"><span>관리자 UID (여러 명이면 쉼표로)</span><input id="cfg-uid" type="text" autocomplete="off" spellcheck="false" placeholder="예: Xa3kP9qLm2…"></label>
+    <p class="stat no" id="uid-stat">UID를 넣으면 규칙과 코드에 자동으로 들어가요.</p>
+   </div>
+   <p class="tip"><b>UID가 뭐예요?</b>계정마다 붙는 고유 번호예요. 남이 흉내 낼 수 없어서 관리자 확인에 씁니다.</p>
+  </div>
+  <p class="tip" data-m="student" hidden><b>학생 계정은 지금 안 만들어도 돼요</b>배포한 뒤 관리자로 로그인하면 웹앱 안에서 학번과 초기 비밀번호를 넣어 바로 만들 수 있어요.</p>
+  <p class="tip" data-m="google" hidden><b>관리자 지정</b>2단계의 ‘관리자 Google 이메일’ 칸에 적은 계정이 관리자가 돼요. 학생 계정은 미리 만들 필요가 없어요.</p>
  </div>
 </article>
 
@@ -291,25 +341,79 @@ npm -v</code></pre></div>
 .perm b{font-size:18px;text-align:center}
 .perm .y{color:var(--ok)}.perm .n{color:var(--no)}
 .perm .v{padding:0 4px}
+.body h4{font-size:19px;margin:22px 0 8px}
 .perm .me{background:light-dark(#fff6dc,#241b0a)}
 </style>
 <article class="step" id="rules">
  <div class="sn">5단계<label class="done"><input type="checkbox" data-s="rules">완료</label></div>
  <div class="body">
   <h3>관리자 지정하기 (보안 규칙)</h3>
-  <p class="easy"><b>가장 중요한 단계!</b>화면에서 ‘저장’ 버튼을 숨기는 건 커튼일 뿐이에요. 진짜 자물쇠는 이 규칙입니다. 누가 자료를 고치려 할 때마다 Firebase 서버가 “이 사람, 관리자 이메일 맞아?”를 검사해요.</p>
-  <div class="perm" role="table" aria-label="권한 표">
+  <p class="easy"><b>가장 중요한 단계!</b>화면에서 ‘저장’ 버튼을 숨기는 건 커튼일 뿐이에요. 진짜 자물쇠는 이 규칙입니다. 누가 자료를 고치려 할 때마다 Firebase 서버가 “이 사람, 관리자 맞아?”를 검사해요.</p>
+  <div class="perm" role="table" aria-label="권한 표" data-m="admin">
+   <div role="row"><span>누가</span><span style="text-align:center">읽기</span><span style="text-align:center">올리기·수정·삭제</span></div>
+   <div role="row"><span>로그인 안 한 사람(학생)</span><b class="y">✓</b><b class="n">✗</b></div>
+   <div role="row" class="me"><span>관리자</span><b class="y">✓</b><b class="y">✓</b></div>
+  </div>
+  <div class="perm" role="table" aria-label="권한 표" data-m="student" hidden>
    <div role="row"><span>누가</span><span style="text-align:center">읽기</span><span style="text-align:center">올리기·수정·삭제</span></div>
    <div role="row"><span>로그인 안 한 사람</span><b class="n">✗</b><b class="n">✗</b></div>
-   <div role="row"><span>로그인한 모든 사람</span><b class="y">✓</b><b class="n">✗</b></div>
+   <div role="row"><span>명단에 없는 계정</span><b class="n">✗</b><b class="n">✗</b></div>
+   <div role="row"><span>관리자가 등록한 학생</span><b class="y">✓</b><b class="n">✗</b></div>
+   <div role="row" class="me"><span>관리자</span><b class="y">✓</b><b class="y">✓</b></div>
+  </div>
+  <div class="perm" role="table" aria-label="권한 표" data-m="google" hidden>
+   <div role="row"><span>누가</span><span style="text-align:center">읽기</span><span style="text-align:center">올리기·수정·삭제</span></div>
+   <div role="row"><span>로그인 안 한 사람</span><b class="n">✗</b><b class="n">✗</b></div>
+   <div role="row"><span>Google로 로그인한 사람</span><b class="y">✓</b><b class="n">✗</b></div>
    <div role="row" class="me"><span>관리자: <span class="v" data-k="emailshow">admin@gmail.com</span></span><b class="y">✓</b><b class="y">✓</b></div>
   </div>
   <ol>
    <li>Firestore Database 화면에서 <span class="ui">규칙(Rules)</span> 탭을 눌러요.</li>
-   <li>원래 내용을 <b>모두 지우고</b> 아래 규칙을 붙여넣어요. 관리자 이메일은 2단계 칸에 적은 값이 자동으로 들어가 있어요.</li>
+   <li>원래 내용을 <b>모두 지우고</b> 아래 규칙을 붙여넣어요. <span data-m="admin student">관리자 UID는 3단계 칸에 적은 값이</span><span data-m="google" hidden>관리자 이메일은 2단계 칸에 적은 값이</span> 자동으로 들어가 있어요.</li>
    <li><span class="ui">게시(Publish)</span>를 누르면 끝. 1분 안에 적용돼요.</li>
   </ol>
-  <div class="code"><div class="ch"><span>Firestore 규칙 (Rules 탭에 붙여넣기)</span><button class="cp" type="button">복사</button></div><pre><code>rules_version = '2';
+  <div data-m="admin"><div class="code"><div class="ch"><span>Firestore 규칙 · ① 관리자만 로그인</span><button class="cp" type="button">복사</button></div><pre><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 관리자인지 검사: 로그인한 계정의 UID가 목록에 있으면 관리자
+    function isAdmin() {
+      return request.auth != null
+        &amp;&amp; request.auth.uid in [<span class="v" data-k="uidq">'관리자UID'</span>];
+    }
+
+    match /posts/{postId} {
+      allow read: if true;       // 로그인 없이 누구나 읽기
+      allow write: if isAdmin(); // 올리기·수정·삭제는 관리자만
+    }
+  }
+}</code></pre></div></div>
+  <div data-m="student" hidden><div class="code"><div class="ch"><span>Firestore 규칙 · ② 학생 + 관리자</span><button class="cp" type="button">복사</button></div><pre><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 관리자인지 검사: 로그인한 계정의 UID가 목록에 있으면 관리자
+    function isAdmin() {
+      return request.auth != null
+        &amp;&amp; request.auth.uid in [<span class="v" data-k="uidq">'관리자UID'</span>];
+    }
+
+    // 학생인지 검사: 관리자가 students 명단에 등록한 계정만
+    function isStudent() {
+      return request.auth != null
+        &amp;&amp; exists(/databases/$(database)/documents/students/$(request.auth.uid));
+    }
+
+    match /posts/{postId} {
+      allow read: if isAdmin() || isStudent();
+      allow write: if isAdmin();
+    }
+    match /students/{uid} {
+      allow read, write: if isAdmin(); // 학생 명단은 관리자만
+    }
+  }
+}</code></pre></div></div>
+  <div data-m="google" hidden><div class="code"><div class="ch"><span>Firestore 규칙 · ③ Google 로그인</span><button class="cp" type="button">복사</button></div><pre><code>rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -327,7 +431,11 @@ service cloud.firestore {
     }
   }
 }</code></pre></div>
-  <p class="tip"><b>관리자 추가·변경</b>2단계 칸에 이메일을 쉼표로 이어 적고 규칙을 다시 복사해 게시하세요. 6단계 코드의 관리자 목록도 같이 바뀌니, 코드도 다시 배포해야 해요.</p>
+   <p class="tip"><b>우리 학교 계정만 읽게 하려면</b><code>allow read</code> 줄을 아래로 바꾸고 <code>school.kr</code>을 학교 도메인으로 고치세요.</p>
+   <div class="code"><div class="ch"><span>학교 도메인 제한 (선택)</span><button class="cp" type="button">복사</button></div><pre><code>allow read: if request.auth != null
+  &amp;&amp; request.auth.token.email_verified == true
+  &amp;&amp; request.auth.token.email.matches('.*@school[.]kr');</code></pre></div></div>
+  <p class="tip"><b>관리자 추가·변경</b><span data-m="admin student">3단계 칸에 UID를</span><span data-m="google" hidden>2단계 칸에 이메일을</span> 쉼표로 이어 적고, 규칙을 다시 게시한 뒤 코드도 다시 배포하세요.</p>
  </div>
 </article>
 
@@ -335,14 +443,413 @@ service cloud.firestore {
  <div class="sn">6단계<label class="done"><input type="checkbox" data-s="code">완료</label></div>
  <div class="body">
   <h3>index.html 만들기</h3>
-  <p class="easy"><b>쉽게 말하면</b>HTML 한 장에 로그인 버튼, 자료 목록, 관리자용 입력칸이 다 들어 있어요. 노란 부분은 2단계 칸의 값으로 자동으로 바뀌어 있어요.</p>
+  <p class="easy"><b>쉽게 말하면</b>HTML 한 장에 로그인, 자료 목록, 관리자용 입력칸이 다 들어 있어요. 노란 부분은 위에서 입력한 값으로 자동으로 바뀌어 있어요.</p>
   <ol>
    <li>VS Code에서 <span class="ui">파일 → 새 파일</span>, 아래 코드를 <b>전체 복사</b>해서 붙여넣어요.</li>
-   <li>노란 부분(firebaseConfig, 관리자 이메일)이 내 값인지 확인해요.</li>
+   <li>노란 부분(firebaseConfig, 관리자 정보)이 내 값인지 확인해요.</li>
    <li>이름을 <code>index.html</code>로 저장해요. 7단계에서 만드는 폴더 안 <code>public</code>에 넣을 거예요.</li>
   </ol>
-  <p class="tip"><b>코드 읽는 순서</b>① Firebase 불러오기 → ② 내 설정값 → ③ 로그인·로그아웃 → ④ 자료 목록 실시간 표시 → ⑤ 관리자에게만 수정·삭제 버튼 → ⑥ 저장하기. 주석(<code>//</code>)에 한글 설명을 달아 두었어요.</p>
-  <div class="code"><div class="ch"><span>index.html (로그인 + 관리자 자료실)</span><button class="cp" type="button">복사</button></div><pre><code>&lt;!DOCTYPE html&gt;
+  <p class="tip" data-m="student" hidden><b>학생 등록 방법</b>배포 → 관리자 로그인 → ‘학생 관리’ 칸에 학번(예: <code>s10101</code>)과 초기 비밀번호(6자 이상) 입력 → 등록. 학생에게 아이디와 비밀번호를 알려주면 끝이에요. ‘접속 해제’를 누르면 그 학생은 더 이상 자료를 볼 수 없어요. 비밀번호를 잊으면 접속 해제 후 콘솔의 Users에서 계정을 지우고 다시 등록하세요.</p>
+  <div data-m="admin"><div class="code"><div class="ch"><span>index.html · ① 관리자만 로그인</span><button class="cp" type="button">복사</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;우리반 자료실&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+    button.main { background: #ff9800; border-color: #ff9800; color: #fff; font-weight: bold; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin: 4px 0; font: inherit; border: 1px solid #ccc; border-radius: 8px; }
+    #editor { background: #fff8e1; padding: 16px; border-radius: 12px; margin: 16px 0; }
+    .post { border: 1px solid #eee; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+    .post p { white-space: pre-wrap; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;우리반 자료실&lt;/h1&gt;
+
+  &lt;!-- 관리자 로그인 (학생은 누를 필요 없음) --&gt;
+  &lt;details id="loginBox"&gt;
+    &lt;summary&gt;관리자 로그인&lt;/summary&gt;
+    &lt;form id="loginForm"&gt;
+      &lt;input id="loginId" placeholder="아이디" autocomplete="username"&gt;
+      &lt;input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"&gt;
+      &lt;button id="loginBtn" class="main"&gt;로그인&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/details&gt;
+  &lt;p id="adminBar" hidden&gt;&lt;span id="who"&gt;&lt;/span&gt; &lt;button id="logoutBtn"&gt;로그아웃&lt;/button&gt;&lt;/p&gt;
+
+  &lt;!-- 자료는 로그인 없이 누구나 볼 수 있음 --&gt;
+  &lt;div id="appBox"&gt;
+    &lt;!-- 관리자에게만 보이는 입력칸 --&gt;
+    &lt;div id="editor" hidden&gt;
+      &lt;h3 id="formTitle"&gt;새 자료 올리기&lt;/h3&gt;
+      &lt;input id="title" placeholder="제목"&gt;
+      &lt;textarea id="content" rows="4" placeholder="내용 (링크도 적을 수 있어요)"&gt;&lt;/textarea&gt;
+      &lt;button id="saveBtn" class="main"&gt;저장&lt;/button&gt;
+      &lt;button id="cancelBtn" hidden&gt;취소&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div id="list"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+&lt;script type="module"&gt;
+  // ① Firebase 불러오기
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+           onSnapshot, query, orderBy, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+  // ② 내 설정값 (Firebase 콘솔에서 복사한 값)
+  const firebaseConfig = <span class="v" data-k="config">{
+    apiKey: "여기에-내-apiKey",
+    authDomain: "내프로젝트ID.firebaseapp.com",
+    projectId: "내프로젝트ID",
+    storageBucket: "내프로젝트ID.firebasestorage.app",
+    messagingSenderId: "000000000000",
+    appId: "1:000000000000:web:0000000000000000"
+  }</span>;
+
+  // 관리자 UID (보안 규칙과 똑같이 적기)
+  const ADMINS = [<span class="v" data-k="uidj">"관리자UID"</span>];
+  // 아이디 뒤에 자동으로 붙는 부분
+  const toEmail = (id) =&gt; id.includes("@") ? id : id + "@class.local";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const postsRef = collection(db, "posts");
+  const $ = (id) =&gt; document.getElementById(id);
+  let isAdmin = false, editingId = null, stopListening = null;
+
+  // ③ 로그인 · 로그아웃
+  $("loginForm").onsubmit = async (event) =&gt; {
+    event.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, toEmail($("loginId").value.trim()), $("loginPw").value);
+      $("loginPw").value = "";
+    } catch (e) {
+      alert("아이디 또는 비밀번호를 확인하세요.");
+    }
+  };
+  $("logoutBtn").onclick = () =&gt; signOut(auth);
+
+  // 로그인 상태가 바뀔 때마다 실행
+  onAuthStateChanged(auth, (user) =&gt; {
+    isAdmin = !!user &amp;&amp; ADMINS.includes(user.uid);
+    $("loginBox").hidden = !!user;
+    $("adminBar").hidden = !user;
+    $("who").textContent = user ? user.email.split("@")[0] + (isAdmin ? " (관리자)" : "") : "";
+    $("editor").hidden = !isAdmin;
+    resetForm();
+    listen(); // 로그인하지 않아도 목록을 보여줘요
+  });
+
+  // ④ 자료 목록을 실시간으로 받아오기 (최신순)
+  function listen() {
+    if (stopListening) stopListening();
+    const q = query(postsRef, orderBy("updatedAt", "desc"));
+    stopListening = onSnapshot(q, (snap) =&gt; {
+      $("list").innerHTML = "";
+      snap.forEach((d) =&gt; showPost(d.id, d.data()));
+      if (snap.empty) $("list").textContent = "아직 자료가 없어요.";
+    }, () =&gt; { $("list").textContent = "자료를 볼 권한이 없어요. 선생님께 문의하세요."; });
+  }
+
+  // 자료 한 개를 화면에 그리기
+  function showPost(id, post) {
+    const box = document.createElement("div");
+    box.className = "post";
+    const h = document.createElement("h3");
+    h.textContent = post.title;
+    const p = document.createElement("p");
+    p.textContent = post.content;
+    box.append(h, p);
+
+    // ⑤ 관리자에게만 수정 · 삭제 버튼
+    if (isAdmin) {
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "수정";
+      editBtn.onclick = () =&gt; {
+        editingId = id;
+        $("title").value = post.title;
+        $("content").value = post.content;
+        $("formTitle").textContent = "자료 수정";
+        $("cancelBtn").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "삭제";
+      delBtn.onclick = async () =&gt; {
+        if (!confirm("정말 삭제할까요?")) return;
+        try { await deleteDoc(doc(db, "posts", id)); }
+        catch (e) { alert("삭제 실패: " + e.message); }
+      };
+      box.append(editBtn, " ", delBtn);
+    }
+    $("list").append(box);
+  }
+
+  // ⑥ 저장하기 (새 자료 또는 수정)
+  $("saveBtn").onclick = async () =&gt; {
+    const data = {
+      title: $("title").value.trim(),
+      content: $("content").value.trim(),
+      updatedAt: serverTimestamp()
+    };
+    if (!data.title) return alert("제목을 입력하세요.");
+    try {
+      if (editingId) await updateDoc(doc(db, "posts", editingId), data);
+      else await addDoc(postsRef, data);
+      resetForm();
+    } catch (e) {
+      alert("저장 실패: " + e.message);
+    }
+  };
+  $("cancelBtn").onclick = resetForm;
+
+  function resetForm() {
+    editingId = null;
+    $("title").value = "";
+    $("content").value = "";
+    $("formTitle").textContent = "새 자료 올리기";
+    $("cancelBtn").hidden = true;
+  }
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></div>
+  <div data-m="student" hidden><div class="code"><div class="ch"><span>index.html · ② 학생 + 관리자</span><button class="cp" type="button">복사</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;우리반 자료실&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+    button.main { background: #ff9800; border-color: #ff9800; color: #fff; font-weight: bold; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin: 4px 0; font: inherit; border: 1px solid #ccc; border-radius: 8px; }
+    #editor { background: #fff8e1; padding: 16px; border-radius: 12px; margin: 16px 0; }
+    .post { border: 1px solid #eee; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+    .post p { white-space: pre-wrap; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;우리반 자료실&lt;/h1&gt;
+
+  &lt;!-- 로그인 전 화면 --&gt;
+  &lt;div id="loginBox"&gt;
+    &lt;p&gt;아이디와 비밀번호로 로그인하세요.&lt;/p&gt;
+    &lt;form id="loginForm"&gt;
+      &lt;input id="loginId" placeholder="아이디" autocomplete="username"&gt;
+      &lt;input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"&gt;
+      &lt;button id="loginBtn" class="main"&gt;로그인&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+
+  &lt;!-- 로그인 후 화면 --&gt;
+  &lt;div id="appBox" hidden&gt;
+    &lt;p&gt;&lt;span id="who"&gt;&lt;/span&gt; &lt;button id="logoutBtn"&gt;로그아웃&lt;/button&gt;&lt;/p&gt;
+
+    &lt;!-- 관리자에게만 보이는 학생 관리 --&gt;
+    &lt;details id="students" hidden&gt;
+      &lt;summary&gt;학생 관리&lt;/summary&gt;
+      &lt;input id="stuId" placeholder="학생 아이디 (예: s10101)" autocomplete="off"&gt;
+      &lt;input id="stuPw" placeholder="초기 비밀번호 (6자 이상)" autocomplete="off"&gt;
+      &lt;button id="addStuBtn"&gt;학생 등록&lt;/button&gt;
+      &lt;ul id="stuList"&gt;&lt;/ul&gt;
+    &lt;/details&gt;
+
+    &lt;!-- 관리자에게만 보이는 입력칸 --&gt;
+    &lt;div id="editor" hidden&gt;
+      &lt;h3 id="formTitle"&gt;새 자료 올리기&lt;/h3&gt;
+      &lt;input id="title" placeholder="제목"&gt;
+      &lt;textarea id="content" rows="4" placeholder="내용 (링크도 적을 수 있어요)"&gt;&lt;/textarea&gt;
+      &lt;button id="saveBtn" class="main"&gt;저장&lt;/button&gt;
+      &lt;button id="cancelBtn" hidden&gt;취소&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div id="list"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+&lt;script type="module"&gt;
+  // ① Firebase 불러오기
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+           initializeAuth, createUserWithEmailAndPassword, inMemoryPersistence }
+    from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc,
+           onSnapshot, query, orderBy, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+  // ② 내 설정값 (Firebase 콘솔에서 복사한 값)
+  const firebaseConfig = <span class="v" data-k="config">{
+    apiKey: "여기에-내-apiKey",
+    authDomain: "내프로젝트ID.firebaseapp.com",
+    projectId: "내프로젝트ID",
+    storageBucket: "내프로젝트ID.firebasestorage.app",
+    messagingSenderId: "000000000000",
+    appId: "1:000000000000:web:0000000000000000"
+  }</span>;
+
+  // 관리자 UID (보안 규칙과 똑같이 적기)
+  const ADMINS = [<span class="v" data-k="uidj">"관리자UID"</span>];
+  // 아이디 뒤에 자동으로 붙는 부분
+  const toEmail = (id) =&gt; id.includes("@") ? id : id + "@class.local";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const postsRef = collection(db, "posts");
+  const $ = (id) =&gt; document.getElementById(id);
+  let isAdmin = false, editingId = null, stopListening = null;
+
+  // ③ 로그인 · 로그아웃
+  $("loginForm").onsubmit = async (event) =&gt; {
+    event.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, toEmail($("loginId").value.trim()), $("loginPw").value);
+      $("loginPw").value = "";
+    } catch (e) {
+      alert("아이디 또는 비밀번호를 확인하세요.");
+    }
+  };
+  $("logoutBtn").onclick = () =&gt; signOut(auth);
+
+  // 로그인 상태가 바뀔 때마다 실행
+  let stopStudents = null;
+  onAuthStateChanged(auth, (user) =&gt; {
+    $("loginBox").hidden = !!user;
+    $("appBox").hidden = !user;
+    if (stopListening) { stopListening(); stopListening = null; }
+    if (stopStudents) { stopStudents(); stopStudents = null; }
+    $("list").innerHTML = "";
+    $("stuList").innerHTML = "";
+    resetForm();
+    isAdmin = !!user &amp;&amp; ADMINS.includes(user.uid);
+    $("editor").hidden = !isAdmin;
+    $("students").hidden = !isAdmin;
+    if (!user) return;
+
+    $("who").textContent = user.email.split("@")[0] + (isAdmin ? " (관리자)" : "");
+    listen();
+    if (isAdmin) listenStudents();
+  });
+
+  // ④ 자료 목록을 실시간으로 받아오기 (최신순)
+  function listen() {
+    if (stopListening) stopListening();
+    const q = query(postsRef, orderBy("updatedAt", "desc"));
+    stopListening = onSnapshot(q, (snap) =&gt; {
+      $("list").innerHTML = "";
+      snap.forEach((d) =&gt; showPost(d.id, d.data()));
+      if (snap.empty) $("list").textContent = "아직 자료가 없어요.";
+    }, () =&gt; { $("list").textContent = "자료를 볼 권한이 없어요. 선생님께 문의하세요."; });
+  }
+
+  // 학생 등록: 보조 연결을 쓰면 관리자 로그인이 풀리지 않아요
+  const subApp = initializeApp(firebaseConfig, "sub");
+  const subAuth = initializeAuth(subApp, { persistence: inMemoryPersistence });
+
+  $("addStuBtn").onclick = async () =&gt; {
+    const id = $("stuId").value.trim().toLowerCase();
+    const pw = $("stuPw").value;
+    if (!id || pw.length &lt; 6) return alert("아이디와 6자 이상 비밀번호를 입력하세요.");
+    try {
+      const cred = await createUserWithEmailAndPassword(subAuth, toEmail(id), pw);
+      await setDoc(doc(db, "students", cred.user.uid), { id });
+      await signOut(subAuth);
+      $("stuId").value = "";
+      $("stuPw").value = "";
+      alert(id + " 학생을 등록했어요.");
+    } catch (e) {
+      alert("등록 실패: " + e.message);
+    }
+  };
+
+  function listenStudents() {
+    stopStudents = onSnapshot(collection(db, "students"), (snap) =&gt; {
+      $("stuList").innerHTML = "";
+      snap.forEach((d) =&gt; {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.textContent = "접속 해제";
+        btn.onclick = async () =&gt; {
+          if (!confirm(d.data().id + " 학생의 접속을 해제할까요?")) return;
+          await deleteDoc(doc(db, "students", d.id));
+        };
+        li.append(d.data().id + " ", btn);
+        $("stuList").append(li);
+      });
+    });
+  }
+
+  // 자료 한 개를 화면에 그리기
+  function showPost(id, post) {
+    const box = document.createElement("div");
+    box.className = "post";
+    const h = document.createElement("h3");
+    h.textContent = post.title;
+    const p = document.createElement("p");
+    p.textContent = post.content;
+    box.append(h, p);
+
+    // ⑤ 관리자에게만 수정 · 삭제 버튼
+    if (isAdmin) {
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "수정";
+      editBtn.onclick = () =&gt; {
+        editingId = id;
+        $("title").value = post.title;
+        $("content").value = post.content;
+        $("formTitle").textContent = "자료 수정";
+        $("cancelBtn").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "삭제";
+      delBtn.onclick = async () =&gt; {
+        if (!confirm("정말 삭제할까요?")) return;
+        try { await deleteDoc(doc(db, "posts", id)); }
+        catch (e) { alert("삭제 실패: " + e.message); }
+      };
+      box.append(editBtn, " ", delBtn);
+    }
+    $("list").append(box);
+  }
+
+  // ⑥ 저장하기 (새 자료 또는 수정)
+  $("saveBtn").onclick = async () =&gt; {
+    const data = {
+      title: $("title").value.trim(),
+      content: $("content").value.trim(),
+      updatedAt: serverTimestamp()
+    };
+    if (!data.title) return alert("제목을 입력하세요.");
+    try {
+      if (editingId) await updateDoc(doc(db, "posts", editingId), data);
+      else await addDoc(postsRef, data);
+      resetForm();
+    } catch (e) {
+      alert("저장 실패: " + e.message);
+    }
+  };
+  $("cancelBtn").onclick = resetForm;
+
+  function resetForm() {
+    editingId = null;
+    $("title").value = "";
+    $("content").value = "";
+    $("formTitle").textContent = "새 자료 올리기";
+    $("cancelBtn").hidden = true;
+  }
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></div>
+  <div data-m="google" hidden><div class="code"><div class="ch"><span>index.html · ③ Google 로그인</span><button class="cp" type="button">복사</button></div><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="ko"&gt;
 &lt;head&gt;
   &lt;meta charset="UTF-8"&gt;
@@ -499,7 +1006,7 @@ service cloud.firestore {
   }
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;</code></pre></div>
+&lt;/html&gt;</code></pre></div></div>
  </div>
 </article>
 
@@ -570,11 +1077,22 @@ cd my-webapp</code></pre></div></li>
  <div class="sn">8단계<label class="done"><input type="checkbox" data-s="check">완료</label></div>
  <div class="body">
   <h3>확인하고 공유하기</h3>
-  <ul class="chk">
-   <li><span><b>관리자 계정</b>으로 로그인 → 입력칸이 보이고, 저장·수정·삭제가 된다.</span></li>
+  <ul class="chk" data-m="admin">
+   <li><span><b>로그아웃</b> 상태(시크릿 창) → 자료는 보이고 입력칸은 없다.</span></li>
+   <li><span><b>admin</b>으로 로그인 → 저장·수정·삭제가 된다.</span></li>
+   <li><span>Firestore 화면의 <span class="ui">데이터</span> 탭에서 <code>posts</code> 컬렉션에 글이 저장된 걸 볼 수 있다.</span></li>
+  </ul>
+  <ul class="chk" data-m="student" hidden>
+   <li><span><b>admin</b>으로 로그인 → 학생 한 명을 시험 등록하고 글을 올린다.</span></li>
+   <li><span><b>시크릿 창</b>에서 그 학생으로 로그인 → 글은 보이고 입력칸은 없다.</span></li>
+   <li><span>관리자 화면에서 <b>접속 해제</b> → 그 학생은 새로고침하면 읽을 수 없다.</span></li>
+   <li><span>Firestore 화면의 <span class="ui">데이터</span> 탭에서 <code>posts</code> 컬렉션에 글이 저장된 걸 볼 수 있다.</span></li>
+  </ul>
+  <ul class="chk" data-m="google" hidden>
+   <li><span><b>관리자 Google 계정</b>으로 로그인 → 저장·수정·삭제가 된다.</span></li>
    <li><span><b>다른 Google 계정</b>으로 로그인 → 목록만 보이고 입력칸이 없다.</span></li>
    <li><span><b>로그아웃</b> 상태 → 로그인 버튼만 보인다.</span></li>
-   <li><span>Firestore 화면의 <span class="ui">데이터</span> 탭에서 <code>posts</code> 컬렉션에 글이 저장된 걸 직접 볼 수 있다.</span></li>
+   <li><span>Firestore 화면의 <span class="ui">데이터</span> 탭에서 <code>posts</code> 컬렉션에 글이 저장된 걸 볼 수 있다.</span></li>
   </ul>
   <p>주소를 단톡방이나 QR코드로 공유하면 끝! 아래 두 주소 모두 같은 웹앱이에요.</p>
   <span class="lk u"><code data-t="https://{pid}.web.app">https://내프로젝트ID.web.app</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span> <span class="lk u"><code data-t="https://{pid}.firebaseapp.com">https://내프로젝트ID.firebaseapp.com</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span>
@@ -711,7 +1229,7 @@ cd my-webapp</code></pre></div></li>
 
 <section class="sec" id="combo"><div class="wrap">
  <h2>보너스: GitHub에 올리고 Firebase 로그인만 빌려 쓰기</h2>
- <p class="sub">A의 6단계 index.html을 GitHub Pages에 그대로 올려도 작동해요. 로그인과 데이터는 어차피 Firebase가 처리하거든요. 딱 하나만 추가하면 됩니다.</p>
+ <p class="sub">A의 6단계 index.html을 GitHub Pages에 그대로 올려도 작동해요. 로그인과 데이터는 어차피 Firebase가 처리하거든요. ①②(아이디 로그인)는 그대로 올리면 되고, ③ Google 로그인만 아래 설정을 하나 추가하세요.</p>
  <div class="body" style="margin-top:22px">
   <ol>
    <li>Firebase 콘솔 <span class="ui">Authentication</span> → <span class="ui">설정(Settings)</span> 탭 → <span class="ui">승인된 도메인(Authorized domains)</span>.</li>
@@ -734,13 +1252,15 @@ cd my-webapp</code></pre></div></li>
  <h2>막혔을 때: 자주 나오는 오류</h2>
  <p class="sub">오류 문구의 핵심 단어로 찾아보세요. 브라우저에서 <kbd>F12</kbd> → <span class="ui">Console</span> 탭을 열면 빨간 글씨로 원인이 나와요.</p>
  <div class="faq">
+  <details><summary>아이디 로그인이 “아이디 또는 비밀번호 확인”만 떠요</summary><div><p>① 콘솔 Users에 <code>admin@class.local</code>처럼 뒤까지 정확히 만들었나요? ② <span class="ui">이메일/비밀번호</span> 로그인을 켰나요? ③ 비밀번호 대소문자를 확인하세요.</p></div></details>
+  <details><summary>학생 등록 때 email-already-in-use가 나와요</summary><div><p>같은 아이디의 계정이 이미 있어요. 콘솔 Authentication → Users에서 그 계정을 삭제한 뒤 다시 등록하세요.</p></div></details>
   <details><summary>‘firebase’ 명령을 찾을 수 없다고 나와요 (command not found)</summary><div><p>Node.js를 설치한 뒤 <b>터미널을 껐다 다시 켜야</b> 해요. 그래도 안 되면 7단계 ①의 설치 명령을 다시 실행하세요.</p></div></details>
   <details><summary>PowerShell: “이 시스템에서 스크립트를 실행할 수 없으므로…”</summary><div><p>Windows 보안 설정 때문이에요. 아래 명령을 실행하고 <kbd>Y</kbd>를 입력한 뒤 다시 시도하세요.</p><div class="code"><div class="ch"><span>PowerShell</span><button class="cp" type="button">복사</button></div><pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre></div></div></details>
   <details><summary>Mac: EACCES 권한 오류</summary><div><p>설치 명령 앞에 <code>sudo</code>를 붙이고 Mac 비밀번호를 입력하세요.</p><div class="code"><div class="ch"><span>터미널 (Mac)</span><button class="cp" type="button">복사</button></div><pre><code>sudo npm install -g firebase-tools</code></pre></div></div></details>
-  <details><summary>로그인 버튼을 눌러도 반응이 없어요</summary><div><p>① 브라우저의 팝업 차단을 풀어주세요. ② 파일을 더블클릭해서 열었다면(<code>file://</code>) 로그인이 안 돼요. 배포 주소나 <code>firebase serve</code> 미리 보기 주소로 열어주세요. ③ 3단계에서 Google 로그인을 ‘사용 설정’하고 저장했는지 확인하세요.</p></div></details>
+  <details><summary>로그인 버튼을 눌러도 반응이 없어요</summary><div><p>① 브라우저의 팝업 차단을 풀어주세요. ② 파일을 더블클릭해서 열었다면(<code>file://</code>) 로그인이 안 돼요. 배포 주소나 <code>firebase serve</code> 미리 보기 주소로 열어주세요. ③ 3단계에서 내가 고른 로그인 방법을 ‘사용 설정’했는지 확인하세요.</p></div></details>
   <details><summary>auth/unauthorized-domain</summary><div><p>지금 주소가 승인된 도메인에 없어요. 보너스 섹션처럼 Authentication → 설정 → 승인된 도메인에 지금 주소의 도메인을 추가하세요.</p></div></details>
-  <details><summary>Missing or insufficient permissions</summary><div><p>보안 규칙이 막은 거예요. ① 로그인했나요? ② 5단계에서 <span class="ui">게시</span>를 눌렀나요? ③ 규칙의 이메일과 코드의 <code>ADMINS</code> 이메일이 로그인한 계정과 글자 하나까지 같나요? ④ 컬렉션 이름이 둘 다 <code>posts</code>인가요?</p></div></details>
-  <details><summary>관리자인데 입력칸이 안 보여요</summary><div><p>코드의 <code>ADMINS</code> 목록에 내 이메일이 없어서예요. 2단계 칸에 이메일을 고쳐 넣고 6단계 코드를 다시 복사해 <code>public/index.html</code>에 붙여넣은 뒤 <code>firebase deploy</code>.</p></div></details>
+  <details><summary>Missing or insufficient permissions</summary><div><p>보안 규칙이 막은 거예요. ① 로그인했나요? ② 5단계에서 <span class="ui">게시</span>를 눌렀나요? ③ 규칙과 코드의 관리자 UID(또는 이메일)가 로그인한 계정과 글자 하나까지 같나요? ④ 컬렉션 이름이 규칙과 코드에서 같나요?</p></div></details>
+  <details><summary>관리자인데 입력칸이 안 보여요</summary><div><p>코드의 <code>ADMINS</code> 목록에 내 계정이 없어서예요. ①②는 3단계의 UID 칸, ③은 2단계의 이메일 칸을 고쳐 넣고 6단계 코드를 다시 복사해 <code>public/index.html</code>에 붙여넣은 뒤 <code>firebase deploy</code>.</p></div></details>
   <details><summary>GitHub Pages 주소로 들어가면 404가 떠요</summary><div><p>① 파일 이름이 소문자 <code>index.html</code>인가요? ② Pages 설정에서 <span class="ui">Save</span>를 눌렀나요? ③ 1~2분 기다렸나요? ④ 주소 끝의 저장소 이름 대소문자가 맞나요?</p></div></details>
   <details><summary>돈이 나가지는 않나요?</summary><div><p>Firebase는 무료 요금제(Spark)로 시작하면 카드 등록이 필요 없고, 무료 한도를 넘으면 그 기능이 잠시 멈출 뿐 자동으로 결제되지 않아요. 강의나 한 반 규모 자료실이면 보통 무료 한도로 충분해요. 정확한 한도는 가격 페이지에서 확인하세요. GitHub Pages는 공개 저장소면 무료예요.</p><div class="lks"><span class="lk"><a href="https://firebase.google.com/pricing?hl=ko" target="_blank" rel="noopener">Firebase 가격 페이지 ↗</a><button class="cp" type="button" aria-label="Firebase 가격 페이지 주소 복사">복사</button></span></div></div></details>
  </div>
@@ -795,7 +1315,7 @@ document.addEventListener('click',async e=>{
 });
 
 /* personalize */
-const F=['cfg-email','cfg-config','cfg-gh','cfg-repo'];
+const F=['cfg-email','cfg-config','cfg-gh','cfg-repo','cfg-uid'];
 const saved=store.get('wa-fields',{});
 F.forEach(id=>{if(saved[id]&&!$(id).value)$(id).value=saved[id]});
 function update(){
@@ -809,15 +1329,29 @@ function update(){
  if(pid){st.textContent='✓ 프로젝트 ID “'+pid+'” 인식! 아래 코드와 링크에 반영했어요.';st.className='stat ok'}
  else if(v['cfg-config'].trim()){st.textContent='projectId를 찾지 못했어요. 중괄호 { } 전체를 붙여넣었는지 확인하세요.';st.className='stat no'}
  else{st.textContent='아직 설정값이 없어요. 콘솔에서 복사해 붙여넣으세요.';st.className='stat no'}
+ let uids=v['cfg-uid'].split(/[,\s;]+/).filter(s=>/^[A-Za-z0-9]{6,128}$/.test(s));
+ const us=$('uid-stat');
+ if(uids.length){us.textContent='✓ 관리자 '+uids.length+'명의 UID를 반영했어요.';us.className='stat ok'}
+ else{us.textContent=v['cfg-uid'].trim()?'UID 형식이 아니에요. Users 탭의 ‘사용자 UID’를 복사하세요.':'UID를 넣으면 규칙과 코드에 자동으로 들어가요.';us.className='stat no';uids=['관리자UID']}
  const clean=s=>s.trim().replace(/[^A-Za-z0-9._-]/g,'');
  const gh=clean(v['cfg-gh']),repo=clean(v['cfg-repo']);
- const val={email:emails.map(x=>"'"+x+"'").join(', '),emailjs:emails.map(x=>'"'+x+'"').join(', '),emailshow:emails.join(', '),config:m&&pid?m[0]:DEF_CONFIG,pid:pid||'내프로젝트ID',gh:gh||'내아이디',repo:repo||'my-page'};
+ const val={uidq:uids.map(x=>"'"+x+"'").join(', '),uidj:uids.map(x=>'"'+x+'"').join(', '),email:emails.map(x=>"'"+x+"'").join(', '),emailjs:emails.map(x=>'"'+x+'"').join(', '),emailshow:emails.join(', '),config:m&&pid?m[0]:DEF_CONFIG,pid:pid||'내프로젝트ID',gh:gh||'내아이디',repo:repo||'my-page'};
  document.querySelectorAll('.v').forEach(s=>{if(val[s.dataset.k]!=null)s.textContent=val[s.dataset.k]});
  const fill=(t,href)=>t.replace(/\{pid\}/g,href?(pid||'_'):val.pid).replace(/\{gh\}/g,val.gh).replace(/\{repo\}/g,val.repo);
  document.querySelectorAll('[data-t]').forEach(el=>{if(el.tagName==='A')el.href=fill(el.dataset.t,true);else el.textContent=fill(el.dataset.t,false)});
 }
 F.forEach(id=>$(id).addEventListener('input',update));
 update();
+
+/* login type */
+const radios=[...document.querySelectorAll('input[name=mode]')];
+function setMode(m){
+ radios.forEach(r=>r.checked=r.value===m);
+ document.querySelectorAll('[data-m]').forEach(el=>el.hidden=!el.dataset.m.split(' ').includes(m));
+ store.set('wa-mode',m);
+}
+radios.forEach(r=>r.addEventListener('change',()=>{setMode(r.value);toast('아래 내용이 선택한 방식으로 바뀌었어요')}));
+const m0=store.get('wa-mode','admin');setMode(radios.some(r=>r.value===m0)?m0:'admin');
 
 /* progress */
 const boxes=[...document.querySelectorAll('.done input')];
@@ -839,6 +1373,6 @@ $('zin').addEventListener('click',()=>{setZ(z+.1);toast('글자 크기 '+Math.ro
 $('zout').addEventListener('click',()=>{setZ(z-.1);toast('글자 크기 '+Math.round(z*100)+'%')});
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#cfg-email,#cfg-config,#cfg-gh,#cfg-repo').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#cfg-email,#cfg-config,#cfg-gh,#cfg-repo,#cfg-uid').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
