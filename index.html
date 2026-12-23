@@ -238,7 +238,7 @@ kbd{font:600 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
   <ol>
    <li>Node.js 홈페이지에서 <span class="ui">LTS</span>(권장) 버전을 내려받아 설치해요. 계속 <span class="ui">다음</span>만 누르면 돼요.</li>
    <li>코드 편집기 VS Code를 설치해요. 메모장도 되지만 VS Code가 훨씬 편해요.</li>
-   <li>터미널을 열어요. Windows는 시작 메뉴에서 <span class="ui">PowerShell</span>, Mac은 <kbd>⌘</kbd>+<kbd>Space</kbd> 후 <span class="ui">터미널</span>. VS Code에서는 메뉴 <span class="ui">터미널 → 새 터미널</span>.</li>
+   <li>터미널을 열어요. <b>Windows</b>: 키보드의 <kbd>윈도우</kbd> 키 → <code>powershell</code> 입력 → <kbd>Enter</kbd>. <b>Mac</b>: <kbd>⌘</kbd>+<kbd>Space</kbd> → <span class="ui">터미널</span>. 붙여넣기는 <kbd>Ctrl</kbd>+<kbd>V</kbd>(Mac은 <kbd>⌘</kbd>+<kbd>V</kbd>).</li>
    <li>아래 명령을 복사해 터미널에 붙여넣고 <kbd>Enter</kbd>. <b>v22.x.x</b>처럼 숫자가 나오면 성공!</li>
   </ol>
   <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>node -v
@@ -372,6 +372,7 @@ npm -v</code></pre></div>
    <li>원래 내용을 <b>모두 지우고</b> 아래 규칙을 붙여넣어요. <span data-m="admin student">관리자 UID는 3단계 칸에 적은 값이</span><span data-m="google" hidden>관리자 이메일은 2단계 칸에 적은 값이</span> 자동으로 들어가 있어요.</li>
    <li><span class="ui">게시(Publish)</span>를 누르면 끝. 1분 안에 적용돼요.</li>
   </ol>
+  <p class="warn"><b>이미 다른 웹앱이 쓰는 프로젝트라면</b>규칙을 모두 지우면 그 웹앱이 멈춰요. 연습은 <b>새 프로젝트</b>에서 하거나, 기존 <code>match</code> 부분을 남기고 아래의 <code>match</code>만 추가하세요.</p>
   <div data-m="admin"><div class="code"><div class="ch"><span>Firestore 규칙 · ① 관리자만 로그인</span><button class="cp" type="button">복사</button></div><pre><code>rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -1035,35 +1036,38 @@ service cloud.firestore {
    <li><b>Firebase에 로그인</b>
     <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>firebase login</code></pre></div>
     브라우저가 열리면 2단계에서 쓴 Google 계정으로 허용해요. 사용 통계 수집을 묻는 질문은 <kbd>Y</kbd>든 <kbd>n</kbd>이든 상관없어요.</li>
-   <li><b>작업 폴더 만들고 들어가기</b>
-    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>mkdir my-webapp
-cd my-webapp</code></pre></div></li>
-   <li><b>초기 설정</b>
-    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>firebase init hosting</code></pre></div>
-    질문이 차례로 나오면 이렇게 답해요. 화살표 키로 고르고 <kbd>Enter</kbd>.
-    <div class="qa">
-     <div><span>화면에 나오는 질문</span><span>이렇게 답하기</span></div>
-     <div><span><code>Are you ready to proceed?</code></span><span>Y</span></div>
-     <div><span><code>Please select an option</code></span><span>Use an existing project → 내 프로젝트</span></div>
-     <div><span><code>What do you want to use as your public directory?</code></span><span>그냥 Enter (public)</span></div>
-     <div><span><code>Configure as a single-page app?</code></span><span>N</span></div>
-     <div><span><code>Set up automatic builds and deploys with GitHub?</code></span><span>N</span></div>
-     <div><span><code>File public/index.html already exists. Overwrite?</code></span><span>N (이 질문은 나올 때만)</span></div>
-    </div></li>
-   <li><b>내 index.html 넣기</b> · 탐색기(Finder)에서 <code>my-webapp/public</code> 폴더를 열고, Firebase가 만든 연습용 index.html을 6단계에서 저장한 내 파일로 바꿔요.
-    <div class="tree">my-webapp/
+   <li><b>작업 폴더와 설정 파일 만들기</b> · 내 컴퓨터에 맞는 것 <b>하나만</b> 복사해 붙여넣고 <kbd>Enter</kbd>.
+    <div class="code"><div class="ch"><span>Windows · PowerShell</span><button class="cp" type="button">복사</button></div><pre><code>$dir = Join-Path ([Environment]::GetFolderPath('Desktop')) 'my-webapp'
+New-Item -ItemType Directory -Force "$dir\public" | Out-Null
+cd $dir
+Set-Content firebase.json '{"hosting":{"public":"public"}}' -Encoding ascii
+explorer public</code></pre></div>
+    <div class="code"><div class="ch"><span>Mac · 터미널</span><button class="cp" type="button">복사</button></div><pre><code>mkdir -p ~/Desktop/my-webapp/public
+cd ~/Desktop/my-webapp
+echo '{"hosting":{"public":"public"}}' &gt; firebase.json
+open public</code></pre></div>
+    바탕 화면에 <code>my-webapp</code> 폴더가 생기고 그 안의 <code>public</code> 폴더가 열려요. 여러 번 실행해도 폴더가 겹치지 않아요. 질문에 답하는 <code>firebase init</code>은 필요 없어요.</li>
+   <li><b>내 index.html 넣기</b> · 방금 열린 <code>public</code> 폴더에 6단계에서 저장한 파일을 넣어요. VS Code의 <span class="ui">파일 → 다른 이름으로 저장</span>에서 이 폴더를 골라도 돼요.
+    <div class="tree">바탕 화면/my-webapp/
 ├─ firebase.json
-├─ .firebaserc
 └─ public/
-   └─ index.html   <b>← 6단계에서 만든 내 파일로 교체!</b></div></li>
-   <li><b>배포!</b>
-    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>firebase deploy</code></pre></div>
-    마지막에 <code>Hosting URL</code>이 나오면 성공이에요. 내 웹앱 주소:<br>
+   └─ index.html   <b>← 내 파일</b></div>
+    <p class="warn"><b>이름을 꼭 확인하세요.</b><code>index (1).html</code>이나 <code>index.html.txt</code>면 안 돼요. Windows는 탐색기 <span class="ui">보기 → 표시 → 파일 확장명</span>을 켜면 진짜 이름이 보여요.</p></li>
+   <li><b>올리기 전에 검사</b> · 아래를 실행해 <code>postsRef</code>가 들어 있는 줄이 나오면 통과예요. 아무것도 안 나오거나 오류가 나면 4번을 다시 하세요. (6단계 예제 코드 기준)
+    <div class="code"><div class="ch"><span>Windows · PowerShell</span><button class="cp" type="button">복사</button></div><pre><code>Select-String -Path public\index.html -Pattern "postsRef" | Select-Object -First 1</code></pre></div>
+    <div class="code"><div class="ch"><span>Mac · 터미널</span><button class="cp" type="button">복사</button></div><pre><code>grep -m1 "postsRef" public/index.html</code></pre></div></li>
+   <li><b>배포!</b> · 입력 줄의 경로가 <code>my-webapp</code>으로 끝나는지 보고 실행해요. <code>public</code>까지 들어가 있으면 <code>cd ..</code>를 먼저 입력하세요.
+    <div class="code"><div class="ch"><span>터미널</span><button class="cp" type="button">복사</button></div><pre><code>firebase deploy --only hosting --project <span class="v" data-k="pid">내프로젝트ID</span></code></pre></div>
+    명령에 <code>내프로젝트ID</code>가 그대로 보이면 2단계 ‘내 설정 입력’ 칸을 먼저 채우세요. 마지막에 <code>Hosting URL</code>이 나오면 성공이에요.<br>
     <span class="lk u"><code data-t="https://{pid}.web.app">https://내프로젝트ID.web.app</code><button class="cp" type="button" aria-label="주소 복사">복사</button></span></li>
   </ol>
-  <p class="tip"><b>수정할 때는?</b>public 폴더의 index.html을 고치고 <code>firebase deploy</code>만 다시 실행하면 돼요. 터미널을 새로 열었다면 먼저 <code>cd my-webapp</code>.</p>
+  <p class="tip"><b>수정할 때는?</b><code>public/index.html</code>을 고쳐 저장한 뒤, 터미널에서 아래만 다시 실행해요.</p>
+  <div class="code"><div class="ch"><span>Windows · 다시 배포</span><button class="cp" type="button">복사</button></div><pre><code>cd (Join-Path ([Environment]::GetFolderPath('Desktop')) 'my-webapp')
+firebase deploy --only hosting --project <span class="v" data-k="pid">내프로젝트ID</span></code></pre></div>
+  <div class="code"><div class="ch"><span>Mac · 다시 배포</span><button class="cp" type="button">복사</button></div><pre><code>cd ~/Desktop/my-webapp
+firebase deploy --only hosting --project <span class="v" data-k="pid">내프로젝트ID</span></code></pre></div>
   <p class="tip"><b>올리기 전 내 컴퓨터에서 미리 보기</b>파일을 더블클릭해서 열면(<code>file://</code>) 로그인이 안 돼요. 대신 아래 명령 후 <code>http://localhost:5000</code>으로 접속하세요. 끝낼 때는 <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
-  <div class="code"><div class="ch"><span>터미널 (선택)</span><button class="cp" type="button">복사</button></div><pre><code>firebase serve --only hosting</code></pre></div>
+  <div class="code"><div class="ch"><span>터미널 (선택)</span><button class="cp" type="button">복사</button></div><pre><code>firebase serve --only hosting --project <span class="v" data-k="pid">내프로젝트ID</span></code></pre></div>
   <div class="lks"><span class="lk"><a href="https://console.firebase.google.com/project/_/hosting" data-t="https://console.firebase.google.com/project/{pid}/hosting" target="_blank" rel="noopener">Hosting 화면 ↗</a><button class="cp" type="button" aria-label="Hosting 화면 주소 복사">복사</button></span><span class="lk"><a href="https://firebase.google.com/docs/hosting/quickstart?hl=ko" target="_blank" rel="noopener">공식 Hosting 시작 가이드 ↗</a><button class="cp" type="button" aria-label="공식 Hosting 시작 가이드 주소 복사">복사</button></span></div>
  </div>
 </article>
@@ -1252,6 +1256,8 @@ cd my-webapp</code></pre></div></li>
  <h2>막혔을 때: 자주 나오는 오류</h2>
  <p class="sub">오류 문구의 핵심 단어로 찾아보세요. 브라우저에서 <kbd>F12</kbd> → <span class="ui">Console</span> 탭을 열면 빨간 글씨로 원인이 나와요.</p>
  <div class="faq">
+  <details><summary>“Firebase Hosting Setup Complete” 화면만 계속 떠요</summary><div><p>배포는 됐지만 <b>연습용 기본 파일</b>이 올라간 거예요. ① 7단계의 검사 명령으로 <code>public/index.html</code>이 내 파일인지 확인 ② 폴더 안에 <code>my-webapp</code>이나 <code>public</code>이 또 들어 있으면 7단계 명령으로 바탕 화면에 새로 만들기 ③ 다시 배포한 뒤 주소 끝에 <code>?v=2</code>를 붙여 열기.</p></div></details>
+  <details><summary>auth/admin-restricted-operation (학생 등록·첫 로그인 실패)</summary><div><p>가입이 꺼져 있어요. Authentication → 설정 → 사용자 작업에서 <span class="ui">만들기(가입) 사용 설정</span>을 켜세요. ② 학생 등록과 ③ 첫 로그인에 필요해요.</p></div></details>
   <details><summary>아이디 로그인이 “아이디 또는 비밀번호 확인”만 떠요</summary><div><p>① 콘솔 Users에 <code>admin@class.local</code>처럼 뒤까지 정확히 만들었나요? ② <span class="ui">이메일/비밀번호</span> 로그인을 켰나요? ③ 비밀번호 대소문자를 확인하세요.</p></div></details>
   <details><summary>학생 등록 때 email-already-in-use가 나와요</summary><div><p>같은 아이디의 계정이 이미 있어요. 콘솔 Authentication → Users에서 그 계정을 삭제한 뒤 다시 등록하세요.</p></div></details>
   <details><summary>‘firebase’ 명령을 찾을 수 없다고 나와요 (command not found)</summary><div><p>Node.js를 설치한 뒤 <b>터미널을 껐다 다시 켜야</b> 해요. 그래도 안 되면 7단계 ①의 설치 명령을 다시 실행하세요.</p></div></details>
@@ -1260,7 +1266,7 @@ cd my-webapp</code></pre></div></li>
   <details><summary>로그인 버튼을 눌러도 반응이 없어요</summary><div><p>① 브라우저의 팝업 차단을 풀어주세요. ② 파일을 더블클릭해서 열었다면(<code>file://</code>) 로그인이 안 돼요. 배포 주소나 <code>firebase serve</code> 미리 보기 주소로 열어주세요. ③ 3단계에서 내가 고른 로그인 방법을 ‘사용 설정’했는지 확인하세요.</p></div></details>
   <details><summary>auth/unauthorized-domain</summary><div><p>지금 주소가 승인된 도메인에 없어요. 보너스 섹션처럼 Authentication → 설정 → 승인된 도메인에 지금 주소의 도메인을 추가하세요.</p></div></details>
   <details><summary>Missing or insufficient permissions</summary><div><p>보안 규칙이 막은 거예요. ① 로그인했나요? ② 5단계에서 <span class="ui">게시</span>를 눌렀나요? ③ 규칙과 코드의 관리자 UID(또는 이메일)가 로그인한 계정과 글자 하나까지 같나요? ④ 컬렉션 이름이 규칙과 코드에서 같나요?</p></div></details>
-  <details><summary>관리자인데 입력칸이 안 보여요</summary><div><p>코드의 <code>ADMINS</code> 목록에 내 계정이 없어서예요. ①②는 3단계의 UID 칸, ③은 2단계의 이메일 칸을 고쳐 넣고 6단계 코드를 다시 복사해 <code>public/index.html</code>에 붙여넣은 뒤 <code>firebase deploy</code>.</p></div></details>
+  <details><summary>관리자인데 입력칸이 안 보여요</summary><div><p>코드의 <code>ADMINS</code> 목록에 내 계정이 없어서예요. ①②는 3단계의 UID 칸, ③은 2단계의 이메일 칸을 고쳐 넣고 6단계 코드를 다시 복사해 <code>public/index.html</code>에 붙여넣은 뒤 7단계의 ‘다시 배포’ 명령.</p></div></details>
   <details><summary>GitHub Pages 주소로 들어가면 404가 떠요</summary><div><p>① 파일 이름이 소문자 <code>index.html</code>인가요? ② Pages 설정에서 <span class="ui">Save</span>를 눌렀나요? ③ 1~2분 기다렸나요? ④ 주소 끝의 저장소 이름 대소문자가 맞나요?</p></div></details>
   <details><summary>돈이 나가지는 않나요?</summary><div><p>Firebase는 무료 요금제(Spark)로 시작하면 카드 등록이 필요 없고, 무료 한도를 넘으면 그 기능이 잠시 멈출 뿐 자동으로 결제되지 않아요. 강의나 한 반 규모 자료실이면 보통 무료 한도로 충분해요. 정확한 한도는 가격 페이지에서 확인하세요. GitHub Pages는 공개 저장소면 무료예요.</p><div class="lks"><span class="lk"><a href="https://firebase.google.com/pricing?hl=ko" target="_blank" rel="noopener">Firebase 가격 페이지 ↗</a><button class="cp" type="button" aria-label="Firebase 가격 페이지 주소 복사">복사</button></span></div></div></details>
  </div>
